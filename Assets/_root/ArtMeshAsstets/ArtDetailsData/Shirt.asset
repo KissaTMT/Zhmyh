@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2ed7c3058ba5e94a8580285749b5b82, type: 3}
+  m_Name: Shirt
+  m_EditorClassIdentifier: ArtDetails.Runtime::_Project._root.Scripts.ArtMesh.ArtDetails.Runtime.ArtDetailAsset
+  BlendMode: 0
+  WeightPower: 2
+  Parts:
+  - Name: Part 0
+    Mode: 0
+    Mesh: {fileID: 0}
+    Material: {fileID: 2100000, guid: 8595089c7525b30489725706e854dec2, type: 2}
+    LocalPosition: {x: 0, y: 0, z: 0}
+    LocalEuler: {x: 0, y: 0, z: 0}
+    LocalScale: {x: 1, y: 1, z: 1}
+    SortingOrder: 0
+    Columns: 4
+    Rows: 4
+    LatticeColumns: 4
+    LatticeRows: 4
+    LatticeMin: {x: -0.5, y: -0.5}
+    LatticeSize: {x: 1, y: 1}
+  Views:
+  - Name: Base
+    Yaw: 0
+    Pitch: 0
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Scale: {x: 1, y: 1, z: 1}
+    PartDeltas:
+    - Vertices: []
+    LatticeDelta: []
+    VertexDelta: []

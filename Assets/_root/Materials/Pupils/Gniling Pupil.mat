@@ -30,6 +30,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _BlobSize: 0.25
+    - _PupilSize: 0.18
+    - _PupilWarpAmount: 0.02
     - _ShineSize: 0.19
     - _ShineWarpAmount: 0.01
     - _WarpAmount: 0.05
@@ -41,6 +43,8 @@ Material:
     - _GradientColor: {r: 0.90196085, g: 0.40000004, b: 0.9450981, a: 1}
     - _GradientColor1: {r: 1, g: 0.65471697, b: 0.80127597, a: 1}
     - _GradientColor2: {r: 1, g: 0, b: 0.787097, a: 1}
+    - _PupilColor: {r: 0, g: 0, b: 0, a: 1}
+    - _PupilPos: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _Shine1Pos: {r: 0.42, g: 0.56, b: 0, a: 0}
     - _Shine2Pos: {r: 0.33, g: 0.19, b: 0, a: 0}
     - _ShineColor: {r: 1, g: 1, b: 1, a: 1}

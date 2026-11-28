@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab91aa61892e61e4493828333f6703d9, type: 3}
+  m_Name: Tail
+  m_EditorClassIdentifier: ArtConnections.Runtime::_Project._root.Scripts.ArtMesh.ArtConnections.Runtime.ArtConnectionAsset
+  sides: 8
+  points:
+  - position: {x: 0, y: -13, z: -3.25}
+    rotation: {x: 0, y: 1, z: 0, w: 0}
+    radius: 1.5
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.04311448, y: 0.006617683, z: 0.1515698, w: 0.9874837}
+    radius: 1.43
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.043191798, y: 0.0060926266, z: 0.13954398, w: 0.9892547}
+    radius: 1.36
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.043371364, y: 0.0046449853, z: 0.10638731, w: 0.9933676}
+    radius: 1.29
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.043496605, y: 0.003270631, z: 0.07490975, w: 0.99623585}
+    radius: 1.22
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.043619405, y: 0, z: 0, w: 0.9990483}
+    radius: 1.15
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.043619405, y: 0, z: 0, w: 0.9990483}
+    radius: 1.08
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.043619405, y: 0, z: 0, w: 0.9990483}
+    radius: 1.01
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.94
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.87
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.8
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.72999996
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.65999997
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.59000003
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.52000004
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.45
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.38
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.30999997
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.24000004
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.17000002
+  - position: {x: 0, y: 0, z: 1}
+    rotation: {x: -0.08715578, y: 0, z: 0, w: 0.9961947}
+    radius: 0.1
+  segments:
+  - paletteUv: {x: 0.16333008, y: 0.9626465}
+  - paletteUv: {x: 0.14624023, y: 0.982666}
+  - paletteUv: {x: 0.16577148, y: 0.9675293}
+  - paletteUv: {x: 0.16577148, y: 0.9724121}
+  - paletteUv: {x: 0.15258789, y: 0.9875488}
+  - paletteUv: {x: 0.16137695, y: 0.9724121}
+  - paletteUv: {x: 0.15063477, y: 0.9724121}
+  - paletteUv: {x: 0.16577148, y: 0.982666}
+  - paletteUv: {x: 0.15893555, y: 0.9675293}
+  - paletteUv: {x: 0.16577148, y: 0.9675293}
+  - paletteUv: {x: 0.15063477, y: 0.9772949}
+  - paletteUv: {x: 0.17016602, y: 0.9675293}
+  - paletteUv: {x: 0.16333008, y: 0.9875488}
+  - paletteUv: {x: 0.16333008, y: 0.982666}
+  - paletteUv: {x: 0.16333008, y: 0.9724121}
+  - paletteUv: {x: 0.17456055, y: 0.9724121}
+  - paletteUv: {x: 0.15698242, y: 0.9724121}
+  - paletteUv: {x: 0.16333008, y: 0.9675293}
+  - paletteUv: {x: 0.16137695, y: 0.9572754}
+  - paletteUv: {x: 0.16333008, y: 0.986084}
+  singleColor: 1
+  paletteUv: {x: 0.16333008, y: 0.9626465}
+  _legacyRoot:
+    position: {x: 0, y: -13, z: -3.25}
+    rotation: {x: 0, y: 1, z: 0, w: 0}
+  _legacyRootMoved: 1

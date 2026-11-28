@@ -23,25 +23,22 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 0df7d0b9ee998e34a93b64825543aa01, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _VertTex:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _IsOutline: 0
-    - _OutlineOn: 1
-    - _OutlineWidth: 0.03
-    - _UseLattice: 0
+    - _Baked: 0
     - _UseVertEdit: 0
     - _VertTexW: 1
     m_Colors:
-    - _LatDim: {r: 2, g: 2, b: 0, a: 0}
-    - _LatMin: {r: 0, g: 0, b: 0, a: 0}
-    - _LatSize: {r: 1, g: 1, b: 0, a: 0}
     - _Offset: {r: 0, g: 0, b: 0, a: 0}
-    - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
+    - _PaletteUv: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _Scale: {r: 1, g: 1, b: 1, a: 0}
-    - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

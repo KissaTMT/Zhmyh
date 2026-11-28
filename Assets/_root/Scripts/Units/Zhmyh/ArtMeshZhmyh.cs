@@ -1,11 +1,9 @@
-using ArtMesh;
 using Components;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Тестовая заглушка Жмыха на ArtMesh. Геймплей и публичный контракт те же,
+/// Тестовая заглушка Жмыха. Геймплей и публичный контракт те же,
 /// восьмисторонний шифт заменён поворотом Root по направлению движения.
 /// Root — первый ребёнок, либо явно заданный _artRoot. Вперёд модели = +Z.
 /// </summary>
@@ -16,8 +14,6 @@ public class ArtMeshZhmyh : Zhmyh
     [SerializeField] Transform _artRoot;
 
     Quaternion _rootBindLocal;
-    Quaternion _restFacing;
-    FacingViewSource _viewSource;
     ChildBind[] _visualBinds;
     StateMachine _sm;
     CharacterController _characterController;
@@ -50,10 +46,8 @@ public class ArtMeshZhmyh : Zhmyh
         var forward = _root.forward;
         forward.y = 0f;
         NotZeroMovementDirection = forward.sqrMagnitude > 0.0001f ? forward.normalized : Vector3.forward;
-        _restFacing = Quaternion.LookRotation(NotZeroMovementDirection, Vector3.up);
 
         CacheVisualBinds();
-        BindArtMesh();
 
         _movementHandler = new CCMovementHandler(_characterController);
         _gravity = new Gravity();
@@ -81,7 +75,7 @@ public class ArtMeshZhmyh : Zhmyh
         _sm.Tick();
         if (_gravity.Enabled) _gravity.Tick(Time.deltaTime);
         _movementHandler.Tick(Time.deltaTime);
-        Face(Facing());
+        PushView();
     }
 
     public override void SetMovementDirection(Vector3 input)
@@ -135,6 +129,12 @@ public class ArtMeshZhmyh : Zhmyh
     {
         _isDashing = false;
         _isJumping = false;
+        PushView();
+    }
+
+    void PushView()
+    {
+        Face(Facing());
     }
 
     bool CheckGround()
@@ -163,11 +163,6 @@ public class ArtMeshZhmyh : Zhmyh
         Quaternion yaw = Quaternion.FromToRotation(bindForward.normalized, worldDirection.normalized);
         _root.rotation = yaw * (_root.parent.rotation * _rootBindLocal);
         HoldVisualWorldRotation();
-
-        if (_viewSource == null) return;
-        Vector3 facing = worldDirection.normalized;
-        facing.y = 0f;
-        _viewSource.InternalForward = facing.sqrMagnitude > 0.0001f ? facing : NotZeroMovementDirection;
     }
 
     void CacheVisualBinds()
@@ -192,65 +187,10 @@ public class ArtMeshZhmyh : Zhmyh
         }
     }
 
-    void BindArtMesh()
-    {
-        ArtMeshRenderer[] renderers = GetComponentsInChildren<ArtMeshRenderer>(true);
-        _viewSource = new FacingViewSource(_restFacing);
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            _viewSource.Remember(renderers[i].transform);
-            renderers[i].ViewSource = _viewSource;
-        }
-        _viewSource.InternalForward = NotZeroMovementDirection;
-    }
-
     struct ChildBind
     {
         public Transform Transform;
         public Quaternion WorldRotation;
-    }
-
-    /// <summary>
-    /// Камера и внутреннее направление персонажа считаются здесь.
-    /// ArtMesh получает уже готовый локальный вектор и сам камеру не читает.
-    /// </summary>
-    sealed class FacingViewSource : IArtMeshViewSource
-    {
-        public Vector3 InternalForward;
-        readonly Quaternion _restFacing;
-        readonly Dictionary<Transform, Quaternion> _bindWorld = new Dictionary<Transform, Quaternion>();
-        Vector3 _last = Vector3.forward;
-
-        public FacingViewSource(Quaternion restFacing) => _restFacing = restFacing;
-
-        public void Remember(Transform part)
-        {
-            if (part != null) _bindWorld[part] = part.rotation;
-        }
-
-        public Vector3 Resolve(ArtMeshAsset asset, Transform part, ArtMeshViewBlender blender, ArtMeshState state)
-        {
-            Camera cam = Camera.main;
-            if (cam != null && part != null)
-            {
-                Vector3 forward = InternalForward;
-                forward.y = 0f;
-                if (forward.sqrMagnitude < 0.0001f) forward = Vector3.forward;
-
-                Quaternion facing = Quaternion.LookRotation(forward.normalized, Vector3.up);
-                Quaternion turn = facing * Quaternion.Inverse(_restFacing);
-                Quaternion bind = _bindWorld.TryGetValue(part, out Quaternion cached) ? cached : part.rotation;
-                Vector3 toCam = cam.transform.position - part.position;
-                _last = Quaternion.Inverse(turn * bind) * toCam;
-                _last.y = 0f;
-            }
-
-            if (_last.sqrMagnitude > 1e-12f) _last.Normalize();
-            else _last = Vector3.forward;
-
-            blender.Blend(asset, _last, state);
-            return _last;
-        }
     }
 
     void SetupStateMachine()

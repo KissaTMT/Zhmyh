@@ -43,6 +43,8 @@ Material:
     m_Floats:
     - _BlobSize: 0.25
     - _EnableExternalAlpha: 0
+    - _PupilSize: 0.18
+    - _PupilWarpAmount: 0.02
     - _ShineSize: 0.1
     - _ShineWarpAmount: 0.03
     - _WarpAmount: 0.05
@@ -56,6 +58,8 @@ Material:
     - _GradientColor: {r: 0.87843144, g: 0.7294118, b: 0.1764706, a: 1}
     - _GradientColor1: {r: 0.5245282, g: 0.28732905, b: 0.010886423, a: 1}
     - _GradientColor2: {r: 0.4716981, g: 0, b: 0.013348966, a: 1}
+    - _PupilColor: {r: 0, g: 0, b: 0, a: 1}
+    - _PupilPos: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
     - _Shine1Pos: {r: 0.28, g: 0.28, b: 0, a: 0}
     - _Shine2Pos: {r: 0.7, g: 0.6, b: 0, a: 0}

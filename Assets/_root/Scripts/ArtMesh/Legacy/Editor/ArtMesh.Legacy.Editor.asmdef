@@ -1,0 +1,21 @@
+{
+    "name": "ArtMesh.Legacy.Editor",
+    "rootNamespace": "_Project._root.Scripts.ArtMesh.Legacy.Editor",
+    "references": [
+        "ArtMesh.Legacy",
+        "ArtConnections.Runtime",
+        "ArtDetails.Runtime",
+        "ArtForms.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

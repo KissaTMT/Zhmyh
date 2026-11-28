@@ -14,7 +14,7 @@ Material:
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -29,17 +29,25 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BlobSize: 0.25
+    - _ArtMeshFormVerts: 0
+    - _BlobSize: 0.3
     - _Cutoff: 0.5
-    - _ShineSize: 0.1
+    - _MaskCount: 0
+    - _MaskInset: 0
+    - _MaskOn: 0
+    - _PupilSize: 0.225
+    - _PupilWarpAmount: 0.01
+    - _ShineSize: 0.05
     - _ShineWarpAmount: 0.03
     - _WarpAmount: 0.05
     - _WarpSpeed: 1
     m_Colors:
     - _Blob1Pos: {r: 0.35, g: 0.35, b: 0, a: 0}
     - _Blob2Pos: {r: 0.65, g: 0.65, b: 0, a: 0}
-    - _GradientColor1: {r: 0.8037735, g: 0.016682073, b: 0.26195645, a: 1}
-    - _GradientColor2: {r: 0.3962264, g: 0, b: 0.15664414, a: 1}
+    - _GradientColor1: {r: 1, g: 0.020754695, b: 0.3276822, a: 1}
+    - _GradientColor2: {r: 1, g: 0, b: 0.26709795, a: 1}
+    - _PupilColor: {r: 0, g: 0, b: 0, a: 1}
+    - _PupilPos: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _Shine1Pos: {r: 0.28, g: 0.28, b: 0, a: 0}
     - _Shine2Pos: {r: 0.7, g: 0.6, b: 0, a: 0}
     - _ShineColor: {r: 1, g: 1, b: 1, a: 1}

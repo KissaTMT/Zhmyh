@@ -15,6 +15,11 @@ Shader "Custom/URP/Pupil"
         _BlobSize ("Blob Size", Float) = 0.25
         _ShineSize ("Shine Size", Float) = 0.1
 
+        _PupilColor ("Pupil Color", Color) = (0, 0, 0, 1)
+        _PupilPos ("Pupil", Vector) = (0.5, 0.5, 0, 0)
+        _PupilSize ("Pupil Size", Float) = 0.18
+        _PupilWarpAmount ("Pupil Warp", Float) = 0.02
+
         _WarpSpeed ("Warp Speed", Float) = 1.0
         _WarpAmount ("Blob Warp", Float) = 0.05
         _ShineWarpAmount ("Shine Warp", Float) = 0.03
@@ -22,6 +27,7 @@ Shader "Custom/URP/Pupil"
         _Cutoff("Alpha Cutout", Range(0.0, 1.0)) = 0.5
 
         // задаёт ArtDetailMaskBinder через MaterialPropertyBlock
+        [HideInInspector] _ArtMeshFormVerts ("Form verts", Float) = 0
         [HideInInspector] _MaskOn ("Mask on", Float) = 0
         [HideInInspector] _MaskCount ("Mask point count", Float) = 0
         [HideInInspector] _MaskInset ("Mask inset", Float) = 0
@@ -31,7 +37,7 @@ Shader "Custom/URP/Pupil"
     {
         Tags 
         { 
-            "RenderPipeline" = "UniversalPipeline" "RenderType"="Opaque"
+            "RenderPipeline" = "UniversalPipeline" "Queue" = "AlphaTest" "RenderType"="TransparentCutout"
         }
 
         Cull Off
@@ -45,13 +51,18 @@ Shader "Custom/URP/Pupil"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 3.5
+            #pragma target 4.5
+            #pragma multi_compile _ ARTMESH_POSE
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ DOTS_INSTANCING_ON
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityInstancing.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
+                float3 ids : TEXCOORD2;
 
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -61,6 +72,9 @@ Shader "Custom/URP/Pupil"
                 float2 uv : TEXCOORD0;
                 float4 positionHCS : SV_POSITION;
                 float3 positionWS : TEXCOORD1;
+                float3 hostLocal : TEXCOORD3;
+                nointerpolation uint host : TEXCOORD4;
+                nointerpolation uint row : TEXCOORD5;
 
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
@@ -82,18 +96,75 @@ Shader "Custom/URP/Pupil"
                 float _BlobSize;
                 float _ShineSize;
 
+                float3 _PupilColor;
+                float2 _PupilPos;
+                float _PupilSize;
+                float _PupilWarpAmount;
+
                 float _WarpSpeed;
                 float _WarpAmount;
                 float _ShineWarpAmount;
 
                 float _Cutoff;
+                float _ArtMeshFormVerts;
                 float _MaskOn;
                 float _MaskCount;
                 float _MaskInset;
             CBUFFER_END
 
+            #define ART_MESH_LATTICE 9
+            int _ArtMeshPartStride;
+            int _ArtMeshDeltaStride;
+            StructuredBuffer<float4> _ArtMeshParts;
+            StructuredBuffer<float4> _ArtMeshDeltas;
+            StructuredBuffer<float2> _ArtMeshMasks;
+
             float4x4 _PartWorldToLocal;   // мир → оси ArtMesh-детали (там же лежит силуэт)
             float4 _MaskPoly[64];         // до 128 точек силуэта: чётная = xy, нечётная = zw
+
+            float4 CrWeights(float t)
+            {
+                float t2 = t * t;
+                float t3 = t2 * t;
+                return float4(-0.5 * t3 + t2 - 0.5 * t, 1.5 * t3 - 2.5 * t2 + 1.0, -1.5 * t3 + 2.0 * t2 + 0.5 * t, 0.5 * t3 - 0.5 * t2);
+            }
+
+            float3 Lattice(int partBase, float2 p, int cols, int rows, float4 minSize)
+            {
+                float2 size = max(minSize.zw, float2(1e-5, 1e-5));
+                float2 g = (p - minSize.xy) / size * float2(cols - 1, rows - 1);
+                g = clamp(g, float2(0, 0), float2(cols - 1, rows - 1) - 1e-3);
+                int2 cell = (int2)floor(g);
+                float4 wx = CrWeights(g.x - cell.x);
+                float4 wy = CrWeights(g.y - cell.y);
+                float3 result = 0;
+                [unroll] for (int j = 0; j < 4; j++)
+                {
+                    int rowIndex = clamp(cell.y - 1 + j, 0, rows - 1);
+                    float3 summed = 0;
+                    [unroll] for (int i = 0; i < 4; i++)
+                    {
+                        int column = clamp(cell.x - 1 + i, 0, cols - 1);
+                        summed += wx[i] * _ArtMeshParts[partBase + ART_MESH_LATTICE + rowIndex * cols + column].xyz;
+                    }
+                    result += wy[j] * summed;
+                }
+                return result;
+            }
+
+            float3 HostLocal(float4 row0, float4 row1, float4 row2, float3 placed)
+            {
+                float3 axisX = float3(row0.x, row1.x, row2.x);
+                float3 axisY = float3(row0.y, row1.y, row2.y);
+                float3 axisZ = float3(row0.z, row1.z, row2.z);
+                float3 delta = placed - float3(row0.w, row1.w, row2.w);
+                float3 crossX = cross(axisY, axisZ);
+                float3 crossY = cross(axisZ, axisX);
+                float3 crossZ = cross(axisX, axisY);
+                float determinant = dot(axisX, crossX);
+                float inverseDeterminant = abs(determinant) < 1e-8 ? 0 : 1.0 / determinant;
+                return float3(dot(crossX, delta), dot(crossY, delta), dot(crossZ, delta)) * inverseDeterminant;
+            }
 
             Varyings vert(Attributes IN)
             {
@@ -103,8 +174,42 @@ Shader "Custom/URP/Pupil"
                 UNITY_TRANSFER_INSTANCE_ID(IN, OUT);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
 
+                OUT.hostLocal = 0;
+                OUT.host = 0;
+                OUT.row = 0;
+                OUT.positionWS = 0;
+
+                #if defined(ARTMESH_POSE)
+                uint rowId = 0;
+                #if defined(UNITY_DOTS_INSTANCING_ENABLED)
+                rowId = UNITY_GET_INSTANCE_ID(IN);
+                #endif
+                uint part = (uint)IN.ids.x;
+                uint local = (uint)IN.ids.y;
+                uint host = (uint)max(IN.ids.z, 0);
+                int partBase = (int)((rowId * 32u + part) * (uint)max(_ArtMeshPartStride, 1));
+                int hostBase = (int)((rowId * 32u + host) * (uint)max(_ArtMeshPartStride, 1));
+                float4 meta = _ArtMeshParts[partBase + 3];
+                float3 position = IN.positionOS.xyz;
+                if (meta.z > 0.5) position += Lattice(partBase, position.xy, (int)meta.x, (int)meta.y, _ArtMeshParts[partBase + 4]);
+                int deltaIndex = (int)(rowId * (uint)max(_ArtMeshDeltaStride, 1) + (uint)max(_ArtMeshFormVerts, 0) + local);
+                float4 delta = _ArtMeshDeltas[deltaIndex];
+                if (delta.w > 0.5) position += delta.xyz;
+                float4 row0 = _ArtMeshParts[partBase];
+                float4 row1 = _ArtMeshParts[partBase + 1];
+                float4 row2 = _ArtMeshParts[partBase + 2];
+                float3 placed = float3(dot(row0, float4(position, 1)), dot(row1, float4(position, 1)), dot(row2, float4(position, 1)));
+                OUT.positionHCS = TransformObjectToHClip(placed);
+                float4 host0 = _ArtMeshParts[hostBase];
+                float4 host1 = _ArtMeshParts[hostBase + 1];
+                float4 host2 = _ArtMeshParts[hostBase + 2];
+                OUT.hostLocal = HostLocal(host0, host1, host2, placed);
+                OUT.host = host;
+                OUT.row = rowId;
+                #else
                 OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
                 OUT.positionWS = TransformObjectToWorld(IN.positionOS.xyz);
+                #endif
                 OUT.uv = TRANSFORM_TEX(IN.uv, _MainTex);
                 return OUT;
             }
@@ -139,7 +244,7 @@ Shader "Custom/URP/Pupil"
                 return inside ? sqrt(minD2) : -sqrt(minD2);
             }
 
-            float warpedBlob(float2 uv, float2 center, float size, float timeOffset, float warp)
+            float warpedBlob(float2 uv, float2 center, float size, float timeOffset, float warp, float edge)
             {
                 float2 delta = uv - center;
 
@@ -150,7 +255,7 @@ Shader "Custom/URP/Pupil"
 
                 delta += float2(warpX, warpY);
                 float dist = length(delta);
-                return 1.0 - smoothstep(size, size * 1.3, dist);
+                return 1.0 - smoothstep(size, size * edge, dist);
             }
 
             float4 frag(Varyings IN) : SV_Target
@@ -161,26 +266,50 @@ Shader "Custom/URP/Pupil"
                 float2 uv = IN.uv;
                 float4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
 
-                float grad1 = warpedBlob(uv, _Blob1Pos, _BlobSize, 0.0, _WarpAmount);
-                float grad2 = warpedBlob(uv, _Blob2Pos, _BlobSize, 3.14, _WarpAmount);
+                float grad1 = warpedBlob(uv, _Blob1Pos, _BlobSize, 0.0, _WarpAmount, 1.3);
+                float grad2 = warpedBlob(uv, _Blob2Pos, _BlobSize, 3.14, _WarpAmount, 1.3);
                 float gradientMask = saturate(grad1 + grad2);
 
                 float4 gradientColor = lerp(float4(_GradientColor1,1), float4(_GradientColor2,1), uv.y);
                 color = lerp(color,gradientColor,gradientMask);
 
-                float shine1 = warpedBlob(uv, _Shine1Pos, _ShineSize, 1.0, _ShineWarpAmount);
-                float shine2 = warpedBlob(uv, _Shine2Pos, _ShineSize * 0.8, 4.2, _ShineWarpAmount);
+                float pupil = warpedBlob(uv, _PupilPos, _PupilSize, 2.4, _PupilWarpAmount, 1.12);
+                color.rgb = lerp(color.rgb, _PupilColor, pupil);
+
+                float shine1 = warpedBlob(uv, _Shine1Pos, _ShineSize, 1.0, _ShineWarpAmount, 1.3);
+                float shine2 = warpedBlob(uv, _Shine2Pos, _ShineSize * 0.8, 4.2, _ShineWarpAmount, 1.3);
                 float shineMask = saturate(shine1 + shine2);
 
                 color = lerp(color, float4(_ShineColor,1), shineMask);
 
                 clip(color.a - _Cutoff);
 
+                #if defined(ARTMESH_POSE)
+                int hostBase = (int)((IN.row * 32u + IN.host) * (uint)max(_ArtMeshPartStride, 1));
+                int maskCount = (int)_ArtMeshParts[hostBase + 6].x;
+                if (maskCount >= 3)
+                {
+                    int maskBase = (int)(IN.row * 32u + IN.host) * 128;
+                    float2 hostLocal = IN.hostLocal.xy;
+                    bool inside = false;
+                    float2 previous = _ArtMeshMasks[maskBase + maskCount - 1];
+                    [loop] for (int i = 0; i < maskCount; i++)
+                    {
+                        float2 current = _ArtMeshMasks[maskBase + i];
+                        if (((current.y > hostLocal.y) != (previous.y > hostLocal.y)) &&
+                            (hostLocal.x < (previous.x - current.x) * (hostLocal.y - current.y) / max(abs(previous.y - current.y), 1e-6) + current.x))
+                            inside = !inside;
+                        previous = current;
+                    }
+                    if (!inside) discard;
+                }
+                #else
                 if (_MaskOn > 0.5)
                 {
                     float3 lp = mul(_PartWorldToLocal, float4(IN.positionWS, 1)).xyz;
                     clip(maskDistance(lp.xy) - _MaskInset);
                 }
+                #endif
 
                 return color;
             }

@@ -1,0 +1,184 @@
+using _Project._root.Scripts.ArtMesh.ArtDetails.Runtime;
+using _Project._root.Scripts.ArtMesh.ArtForms.Runtime;
+using UnityEditor;
+using UnityEngine;
+
+namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
+{
+    /// <summary>
+    /// Прокси регулярной сетки выбранной части. Смещения живут в сессии и по записи добавляются к дельтам вершин.
+    /// </summary>
+    public static class DetailGridProxy
+    {
+        private const string ROOT_NAME = "Detail Lattice";
+        private const float OFFSET_EPSILON = 1e-10f;
+        private const float CELL_CENTER = 0.5f;
+        private const HideFlags HIDE_FLAGS = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
+
+        private static Transform _root;
+        private static ArtDetail _detail;
+        private static int _viewIndex = -1;
+        private static int _partIndex = -1;
+        private static Vector3[] _lattice;
+
+        public static void Create(ArtDetail detail, int viewIndex, int partIndex)
+        {
+            Destroy();
+
+            if (detail == null || detail.Asset == null || detail.Asset.Parts == null)
+                return;
+
+            if (viewIndex < 0 || viewIndex >= detail.Asset.Views.Count)
+                return;
+
+            if (partIndex < 0 || partIndex >= detail.Asset.Parts.Count)
+                return;
+
+            ArtDetailPart part = detail.Asset.Parts[partIndex];
+
+            if (part.Mode != ArtDetailMeshMode.Grid)
+                return;
+
+            detail.Asset.EnsureData();
+            _detail = detail;
+            _viewIndex = viewIndex;
+            _partIndex = partIndex;
+            int columns = Mathf.Clamp(part.LatticeColumns, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
+            int rows = Mathf.Clamp(part.LatticeRows, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
+            _lattice = new Vector3[columns * rows];
+            _root = new GameObject(ROOT_NAME) { hideFlags = HIDE_FLAGS }.transform;
+            _root.SetParent(detail.transform, false);
+            Place(columns, rows);
+        }
+
+        public static void WriteBack()
+        {
+            Commit();
+            ArtDetailPart part = Part();
+
+            if (part == null || _lattice == null)
+                return;
+
+            Place(
+                Mathf.Clamp(part.LatticeColumns, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM),
+                Mathf.Clamp(part.LatticeRows, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM));
+        }
+
+        public static void Destroy()
+        {
+            Commit();
+
+            if (_root != null)
+                Object.DestroyImmediate(_root.gameObject);
+
+            _root = null;
+            _detail = null;
+            _viewIndex = -1;
+            _partIndex = -1;
+            _lattice = null;
+        }
+
+        private static void Commit()
+        {
+            ArtDetailPart part = Part();
+
+            if (_root == null || part == null || _lattice == null || _viewIndex < 0)
+                return;
+
+            int columns = Mathf.Clamp(part.LatticeColumns, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
+            int rows = Mathf.Clamp(part.LatticeRows, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
+            Read(columns, rows);
+
+            if (HasOffset(_lattice) == false)
+            {
+                for (int i = 0; i < _lattice.Length; i++)
+                    _lattice[i] = Vector3.zero;
+
+                return;
+            }
+
+            ArtDetailAsset asset = _detail.Asset;
+            asset.EnsureData();
+            ArtDetailView view = asset.Views[_viewIndex];
+            ArtDetailPartDelta delta = view.PartDeltas[_partIndex];
+            int vertexCount = part.GridVertexCount;
+
+            if (delta.Vertices == null || delta.Vertices.Length != vertexCount)
+                delta.Vertices = new Vector3[vertexCount];
+
+            Undo.RecordObject(asset, "Bake detail lattice");
+            ArtDetailLatticeBake.Add(part, delta.Vertices, _lattice);
+            EditorUtility.SetDirty(asset);
+
+            for (int i = 0; i < _lattice.Length; i++)
+                _lattice[i] = Vector3.zero;
+        }
+
+        private static void Place(int columns, int rows)
+        {
+            for (int row = 0; row < rows; row++)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    int index = row * columns + column;
+                    Vector3 position = Cell(columns, rows, column, row) + _lattice[index];
+                    Transform point = index < _root.childCount ? _root.GetChild(index) : null;
+
+                    if (point == null)
+                    {
+                        string pointName = column + "," + row;
+                        GameObject created = new GameObject(pointName) { hideFlags = HIDE_FLAGS };
+                        created.transform.SetParent(_root, false);
+                        point = created.transform;
+                    }
+
+                    point.localPosition = position;
+                }
+            }
+        }
+
+        private static void Read(int columns, int rows)
+        {
+            int count = Mathf.Min(_root.childCount, _lattice.Length);
+
+            for (int i = 0; i < count; i++)
+            {
+                int column = i % columns;
+                int row = i / columns;
+                Vector3 position = _root.GetChild(i).localPosition;
+                _lattice[i] = position - Cell(columns, rows, column, row);
+            }
+        }
+
+        private static Vector3 Cell(int columns, int rows, int column, int row)
+        {
+            ArtDetailPart part = Part();
+            float x = columns > 1 ? column / (float)(columns - 1) : CELL_CENTER;
+            float y = rows > 1 ? row / (float)(rows - 1) : CELL_CENTER;
+            Vector2 cell = part.LatticeMin + Vector2.Scale(part.LatticeSize, new Vector2(x, y));
+            return new Vector3(cell.x, cell.y, 0f);
+        }
+
+        private static ArtDetailPart Part()
+        {
+            if (_detail == null || _detail.Asset == null || _detail.Asset.Parts == null)
+                return null;
+
+            if (_partIndex < 0 || _partIndex >= _detail.Asset.Parts.Count)
+                return null;
+
+            return _detail.Asset.Parts[_partIndex];
+        }
+
+        private static bool HasOffset(Vector3[] values)
+        {
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (values[i].sqrMagnitude > OFFSET_EPSILON)
+                    return true;
+            }
+
+            return false;
+        }
+    }
+}

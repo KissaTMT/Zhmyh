@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c2ed0642e396ea64ca5e1e5a5f553ab8, type: 3}
   m_Name: Jacket.authoring
-  m_EditorClassIdentifier: ArtMesh.Editor::ArtMesh.Editor.ArtMeshAuthoring
+  m_EditorClassIdentifier: ArtForms.Editor::_Project._root.Scripts.ArtMesh.ArtForms.Editor.Core.ArtFormsAuthoring
   target: {fileID: 11400000, guid: 914e0c88d2ce50e44926e10e08d201eb, type: 2}
   build:
     rays: 128
@@ -21,5 +21,11 @@ MonoBehaviour:
     rimSmooth: 0
   sourceSprite: {fileID: -643627124, guid: 4290457608b6fec40916dfa0b594eeb6, type: 3}
   contourSprite: {fileID: 0}
+  paletteRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
   autoAnchor: 1
   anchor: {x: 0.49910438, y: 0.49892935}
