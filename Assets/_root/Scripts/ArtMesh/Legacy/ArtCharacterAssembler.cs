@@ -54,6 +54,7 @@ namespace _Project._root.Scripts.ArtMesh.Legacy
         private float[] _yaws = new float[0];
         private float[] _pitches = new float[0];
         private bool[] _ready = new bool[0];
+        private Vector3[][] _lattices = new Vector3[0][];
 
         // #region agent log
         private int _debugFrame;
@@ -367,6 +368,7 @@ namespace _Project._root.Scripts.ArtMesh.Legacy
             _yaws = new float[count];
             _pitches = new float[count];
             _ready = new bool[count];
+            _lattices = new Vector3[count][];
 
             for (int i = 0; i < count; i++)
                 _states[i] = new ArtFormsState();
@@ -393,8 +395,37 @@ namespace _Project._root.Scripts.ArtMesh.Legacy
             ArtFormsState state = _states[index];
             state.Resize(form.Asset.VertexCount);
             _formBlender.Blend(form.Asset, direction, state);
+            ApplyLattice(form.Asset, state, index);
             ArtFormsViewDirection.ToAngles(direction, out _yaws[index], out _pitches[index]);
             return true;
+        }
+
+        // Решётка в состоянии, чтобы меш, маска и привязка совпали с шейдером. Веса — от только что посчитанного Blend.
+        private void ApplyLattice(ArtFormsAsset asset, ArtFormsState state, int index)
+        {
+            if (asset.Views == null || asset.Views.Count == 0)
+                return;
+
+            int count = state.VertexDelta.Length;
+
+            if (count == 0 || index < 0 || index >= _lattices.Length)
+                return;
+
+            Vector3[] lattice = _lattices[index];
+
+            if (lattice == null || lattice.Length != count)
+            {
+                lattice = new Vector3[count];
+                _lattices[index] = lattice;
+            }
+
+            if (_formBlender.WriteEditorLattice(asset, lattice) == false)
+                return;
+
+            state.HasVertexDelta = true;
+
+            for (int i = 0; i < count; i++)
+                state.VertexDelta[i] += lattice[i];
         }
 
         private static Vector3 ViewDirection(Transform facing, Camera camera)
@@ -489,7 +520,7 @@ namespace _Project._root.Scripts.ArtMesh.Legacy
 
             // #endregion
 
-            if (ArtDetailAnchorResolver.TryResolve(form.Asset, _states[formIndex], detail.Binding, out anchor) == false)
+            if (ArtDetailAnchorResolver.TryResolve(form.Asset, _states[formIndex], detail.Binding, null, out anchor) == false)
             {
                 // #region agent log
                 if (debugWindows)
@@ -682,7 +713,7 @@ namespace _Project._root.Scripts.ArtMesh.Legacy
             }
 
             ArtBakedCharacter.Form form = forms[bucket.MaskForm];
-            int count = _silhouette.Compute(form.Asset, _states[bucket.MaskForm], _silhouetteBuffer);
+            int count = _silhouette.Compute(form.Asset, _states[bucket.MaskForm], _silhouetteBuffer, null);
             _maskSettings.Enabled = true;
             _maskSettings.Inset = bucket.MaskInset;
             Matrix4x4 worldToLocal = FormWorld(character, form).inverse;

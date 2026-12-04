@@ -39,7 +39,9 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Scene
             Vector3[] positions = new Vector3[geometry.VertexCount];
 
             for (int i = 0; i < positions.Length; i++)
-                positions[i] = ArtFormsEvaluator.FinalPos(asset, geometry, state, i);
+            {
+                positions[i] = ArtFormsEvaluator.FinalPos(asset, geometry, state, i, renderer.EditorLatticeOffset(i));
+            }
 
             Gizmos.matrix = renderer.transform.localToWorldMatrix;
             Gizmos.color = _wireColor;

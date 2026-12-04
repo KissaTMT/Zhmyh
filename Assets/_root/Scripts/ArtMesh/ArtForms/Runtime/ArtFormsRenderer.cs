@@ -27,6 +27,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
         private CameraViewSource _cameraSource;
         private MeshFilter _meshFilter;
         private MeshRenderer _meshRenderer;
+        private Vector3[] _editorLattice;
 
         public ArtFormsAsset Asset
         {
@@ -59,7 +60,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
         /// <summary>Подменяет источник вида. null = камера по умолчанию. Не сериализуется.</summary>
         public IArtFormsViewSource ViewSource { get; set; }
 
-        /// <summary>Временная решётка сессии редактора. В вид не пишется, подмешивается к дельтам перед шейдером.</summary>
+        /// <summary>Живой массив решётки, пока открыты её прокси. Картинку редактора рисует сохранённая решётка вида.</summary>
         public Vector3[] LatticePreview { get; set; }
 
         /// <summary>Переназначает меш и материалы (после смены ассета, материала или перепекания меша).</summary>
@@ -113,13 +114,21 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
             Yaw = yaw;
             Pitch = pitch;
 
-            if (LatticePreview != null)
-            {
-                ArtFormsLatticeBake.Add(_asset, _state.VertexDelta, LatticePreview);
-                _state.HasVertexDelta = true;
-            }
+            Vector3[] lattice = null;
 
-            _binder.Apply(_meshRenderer, _asset, _state);
+            if (_blender.WriteEditorLattice(_asset, EnsureEditorLattice()))
+                lattice = _editorLattice;
+
+            _binder.Apply(_meshRenderer, _asset, _state, _asset.Mesh, lattice);
+        }
+
+        /// <summary>Смещение решётки текущего кадра. Шейдер прибавляет его к правкам вершин, CPU-пути делают то же.</summary>
+        public Vector3 EditorLatticeOffset(int index)
+        {
+            if (_editorLattice == null || index < 0 || index >= _editorLattice.Length)
+                return Vector3.zero;
+
+            return _editorLattice[index];
         }
 
         private void OnEnable()
@@ -170,6 +179,16 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
 
             if (_meshRenderer == null)
                 _meshRenderer = GetComponent<MeshRenderer>();
+        }
+
+        private Vector3[] EnsureEditorLattice()
+        {
+            int count = _asset.VertexCount;
+
+            if (_editorLattice == null || _editorLattice.Length != count)
+                _editorLattice = new Vector3[count];
+
+            return _editorLattice;
         }
     }
 }

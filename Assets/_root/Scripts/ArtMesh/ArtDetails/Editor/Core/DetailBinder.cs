@@ -26,7 +26,8 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
 
             for (int i = 0; i < positions.Length; i++)
             {
-                Vector3 finalPosition = ArtFormsEvaluator.FinalPos(asset, geometry, state, i);
+                Vector3 lattice = detail.Target.EditorLatticeOffset(i);
+                Vector3 finalPosition = ArtFormsEvaluator.FinalPos(asset, geometry, state, i, lattice);
                 positions[i] = new Vector2(finalPosition.x, finalPosition.y);
             }
 

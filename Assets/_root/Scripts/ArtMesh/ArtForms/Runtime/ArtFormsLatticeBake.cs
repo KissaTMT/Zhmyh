@@ -25,14 +25,17 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
             for (int i = 0; i < count; i++)
             {
                 Vector3 position = geometry.BasePos[i];
-                vertexDelta[i] += LatticeMath.Eval(
-                    lattice,
-                    asset.LatticeCols,
-                    asset.LatticeRows,
-                    asset.LatticeMin,
-                    asset.LatticeSize,
-                    new Vector2(position.x, position.y));
+                vertexDelta[i] += At(asset, lattice, new Vector2(position.x, position.y));
             }
+        }
+
+        /// <summary>Смещение решётки в точке базовой формы. Пустая или чужая решётка даёт ноль.</summary>
+        public static Vector3 At(ArtFormsAsset asset, Vector3[] lattice, Vector2 point)
+        {
+            if (asset == null || lattice == null || lattice.Length != asset.LatticeCount)
+                return Vector3.zero;
+
+            return LatticeMath.Eval(lattice, asset.LatticeCols, asset.LatticeRows, asset.LatticeMin, asset.LatticeSize, point);
         }
     }
 }

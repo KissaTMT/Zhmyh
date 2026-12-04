@@ -28,13 +28,13 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Contour
             ArtFormsAsset asset = session.Asset;
             ArtFormsGeometry geometry = asset.Geometry;
             ArtFormsView view = session.View;
-            ArtFormsState state = session.Renderer.State;
-            Undo.RecordObject(asset, "Snap vertices to contour");
-
             Vector2[] current = new Vector2[selected.Count];
 
             for (int index = 0; index < selected.Count; index++)
-                current[index] = ViewTransform.ToDisplay(view, ArtFormsEvaluator.ShapeFinal(asset, geometry, state, selected[index]));
+                current[index] = ViewTransform.VertexDisplay(asset, geometry, view, selected[index]);
+
+            Undo.RecordObject(asset, "Snap vertices to contour");
+            EnsureDeltas(view, geometry.VertexCount);
 
             for (int index = 0; index < selected.Count; index++)
             {
@@ -48,8 +48,9 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Contour
         }
 
         /// <summary>
-        /// Выбранные вершины внешнего кольца закрепляются (и притягиваются к контуру), остальные равномерно
-        /// расставляются по ещё не занятому контуру. Внутренние кольца идут следом.
+        /// Выбранные вершины внешнего кольца закрепляются и притягиваются к контуру, остальные равномерно
+        /// расставляются по свободному контуру. Если выбрано всё кольцо, якорем остаётся ближайшая к контуру
+        /// вершина, а остальные идут по контуру по порядку. Внутренние кольца идут следом.
         /// </summary>
         public static string FitRim(ProxySession session, Contour contour, ContourFitOptions options)
         {
@@ -64,7 +65,6 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Contour
             ArtFormsAsset asset = session.Asset;
             ArtFormsGeometry geometry = asset.Geometry;
             ArtFormsView view = session.View;
-            ArtFormsState state = session.Renderer.State;
             int rayCount = ProxySelectionTools.Rays(session);
             int first = 1 + (rings - 1) * rayCount;
 
@@ -87,11 +87,18 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Contour
             Vector2[] rim = new Vector2[rayCount];
 
             for (int k = 0; k < rayCount; k++)
-                rim[k] = ViewTransform.ToDisplay(view, ArtFormsEvaluator.ShapeFinal(asset, geometry, state, first + k));
+                rim[k] = ViewTransform.VertexDisplay(asset, geometry, view, first + k);
+
+            if (options.Redistribute && pinnedCount == rayCount && rayCount > 1)
+            {
+                KeepSingleAnchor(pinned, rim, contour);
+                pinnedCount = 1;
+            }
 
             Vector2[] fitted = RimFitter.Fit(rim, pinned, contour, options.SnapPinned, options.Redistribute);
 
             Undo.RecordObject(asset, "Fit rim to contour");
+            EnsureDeltas(view, geometry.VertexCount);
 
             for (int k = 0; k < rayCount; k++)
             {
@@ -126,14 +133,13 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Contour
             ArtFormsAsset asset = session.Asset;
             ArtFormsGeometry geometry = asset.Geometry;
             ArtFormsView view = session.View;
-            ArtFormsState state = session.Renderer.State;
             int rayCount = ProxySelectionTools.Rays(session);
             int first = 1 + (rings - 1) * rayCount;
             List<int> off = new List<int>();
 
             for (int k = 0; k < rayCount; k++)
             {
-                Vector2 point = ViewTransform.ToDisplay(view, ArtFormsEvaluator.ShapeFinal(asset, geometry, state, first + k));
+                Vector2 point = ViewTransform.VertexDisplay(asset, geometry, view, first + k);
                 contour.Project(point, out _, out float distance);
 
                 if (distance > tolerance)
@@ -160,11 +166,40 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Contour
 
             if (geometry == null || geometry.IsValid == false)
             {
-                error = "The mesh has no ArtForms data. Bake again.";
+                error = "The mesh has no ArtForms data. Build again.";
                 return false;
             }
 
             return true;
+        }
+
+        /// <summary>Всё кольцо выбрано: ближайшая к контуру вершина остаётся якорем, остальные идут по контуру по порядку.</summary>
+        private static void KeepSingleAnchor(bool[] pinned, Vector2[] rim, Contour contour)
+        {
+            int anchor = 0;
+            float best = float.MaxValue;
+
+            for (int k = 0; k < rim.Length; k++)
+            {
+                contour.Project(rim[k], out _, out float distance);
+
+                if (distance < best)
+                {
+                    best = distance;
+                    anchor = k;
+                }
+            }
+
+            for (int k = 0; k < rim.Length; k++)
+                pinned[k] = k == anchor;
+        }
+
+        private static void EnsureDeltas(ArtFormsView view, int count)
+        {
+            if (view.VertexDelta != null && view.VertexDelta.Length == count)
+                return;
+
+            view.VertexDelta = new Vector3[count];
         }
     }
 }

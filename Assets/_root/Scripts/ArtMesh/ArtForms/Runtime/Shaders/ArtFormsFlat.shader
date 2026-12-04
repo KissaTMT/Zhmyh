@@ -14,7 +14,7 @@ Shader "ArtForms/FlatDeform"
     }
     SubShader
     {
-        Tags { "Queue"="Geometry" "RenderType"="Opaque" }
+        Tags { "Queue"="Geometry" "RenderType"="Opaque" "DisableBatching"="True" }
         ZWrite On
 
         Pass
@@ -23,10 +23,20 @@ Shader "ArtForms/FlatDeform"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
-            #pragma target 3.5
+            #pragma target 4.5
             #include "UnityCG.cginc"
 
             static const float OutlineWidth = 0.1;
+            static const float EdgeEpsilon = 1e-12;
+            static const float OutlineFar = 1e9;
+            static const float RimDeltaMin = 1e-4;
+            static const int EdgeBC = 1;
+            static const int EdgeCA = 2;
+            static const int EdgeAB = 4;
+
+            StructuredBuffer<float4> _ArtVertices;
+            StructuredBuffer<float4> _ArtTriangles;
+            float _ArtTriangleCount;
 
             sampler2D _MainTex;
             float4 _PaletteUv;
@@ -53,6 +63,85 @@ Shader "ArtForms/FlatDeform"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
+            int IndexOf(float value)
+            {
+                return (int)(value + 0.5);
+            }
+
+            float2 DeformedXY(int index)
+            {
+                float4 vertex = _ArtVertices[index];
+                float3 q = float3(vertex.x, vertex.y, vertex.z);
+
+                if (_UseVertEdit > 0.5)
+                    q += tex2Dlod(_VertTex, float4((index + 0.5) / _VertTexW, 0.5, 0, 0)).xyz;
+
+                q = q * _Scale.xyz + _Offset.xyz;
+                return q.xy;
+            }
+
+            float LineDistance(float2 sample, float2 origin, float2 destination)
+            {
+                float2 span = destination - origin;
+                float lengthSq = dot(span, span);
+
+                if (lengthSq <= EdgeEpsilon)
+                    return length(sample - origin);
+
+                float cross = span.x * (sample.y - origin.y) - span.y * (sample.x - origin.x);
+                return abs(cross) * rsqrt(lengthSq);
+            }
+
+            float RimStroke(float rim, float2 meshPos)
+            {
+                float rimDelta = max(fwidth(rim), 1e-5);
+                float meshPerPixel = max(length(fwidth(meshPos)), 1e-5);
+                float distanceToEdge = (1.0 - rim) * meshPerPixel / rimDelta;
+                return saturate((OutlineWidth - distanceToEdge) / meshPerPixel);
+            }
+
+            float BoundaryStroke(float2 meshPos, uint primitiveId)
+            {
+                if (_ArtTriangleCount <= 0.5 || primitiveId >= (uint)_ArtTriangleCount)
+                    return 0;
+
+                float4 corners = _ArtTriangles[primitiveId];
+                int mask = IndexOf(corners.w);
+                float2 a = DeformedXY(IndexOf(corners.x));
+                float2 b = DeformedXY(IndexOf(corners.y));
+                float2 c = DeformedXY(IndexOf(corners.z));
+                float dist = OutlineFar;
+
+                if ((mask & EdgeBC) != 0)
+                    dist = min(dist, LineDistance(meshPos, b, c));
+
+                if ((mask & EdgeCA) != 0)
+                    dist = min(dist, LineDistance(meshPos, c, a));
+
+                if ((mask & EdgeAB) != 0)
+                    dist = min(dist, LineDistance(meshPos, a, b));
+
+                float meshPerPixel = max(length(fwidth(meshPos)), 1e-5);
+                return saturate((OutlineWidth - dist) / meshPerPixel);
+            }
+
+            float LiveStroke(float rim, float2 meshPos, uint primitiveId)
+            {
+                float rimDelta = fwidth(rim);
+
+                if (rimDelta > RimDeltaMin)
+                {
+                    float meshPerPixel = max(length(fwidth(meshPos)), 1e-5);
+                    float distanceToEdge = (1.0 - rim) * meshPerPixel / rimDelta;
+                    return saturate((OutlineWidth - distanceToEdge) / meshPerPixel);
+                }
+
+                if (rim < 0.5)
+                    return 0;
+
+                return BoundaryStroke(meshPos, primitiveId);
+            }
+
             v2f vert (appdata v)
             {
                 v2f o;
@@ -69,7 +158,7 @@ Shader "ArtForms/FlatDeform"
                 }
                 else
                 {
-                    q = float3(v.vertex.xy, 0);
+                    q = float3(v.vertex.xyz);
 
                     if (_UseVertEdit > 0.5)
                         q += tex2Dlod(_VertTex, float4((v.vid + 0.5) / _VertTexW, 0.5, 0, 0)).xyz;
@@ -84,14 +173,11 @@ Shader "ArtForms/FlatDeform"
                 return o;
             }
 
-            fixed4 frag (v2f i) : SV_Target
+            fixed4 frag (v2f i, uint primitiveId : SV_PrimitiveID) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 fixed4 fill = tex2D(_MainTex, i.palette);
-                float rimDelta = max(fwidth(i.rim), 1e-5);
-                float meshPerPixel = max(length(fwidth(i.meshPos)), 1e-5);
-                float distanceToEdge = (1.0 - i.rim) * meshPerPixel / rimDelta;
-                float stroke = saturate((OutlineWidth - distanceToEdge) / meshPerPixel);
+                float stroke = _Baked > 0.5 ? RimStroke(i.rim, i.meshPos) : LiveStroke(i.rim, i.meshPos, primitiveId);
                 float3 color = lerp(fill.rgb, float3(0, 0, 0), stroke);
                 return fixed4(color, 1);
             }

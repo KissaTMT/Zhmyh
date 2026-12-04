@@ -6,7 +6,7 @@ using _Project._root.Scripts.ArtMesh.ArtForms.Runtime;
 
 namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
 {
-    public enum ProxyKind { Lattice, Vertices }
+    public enum ProxyKind { Lattice, Vertices, Shape }
 
     /// <summary>Состояние одной сессии редактирования через GameObject-прокси. Только данные и доступ к ним.</summary>
     public sealed class ProxySession
@@ -18,7 +18,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
         public Transform[] Points;        // по одному объекту на узел сетки или вершину
         public int Cols, Rows;            // разрешение сетки на момент создания
         public ProxyOptions Options;
-        public Vector3[] Lattice;         // сессия решётки, в вид не пишется до закрытия прокси
+        public Vector3[] Lattice;         // тот же массив, что ArtFormsView.LatticeDelta, пока открыты прокси решётки
 
         /// <summary>Заблокированные вершины внешнего кольца (индексы вершин). Не двигаются при прокрутке по контуру.</summary>
         public readonly HashSet<int> LockedVertices = new HashSet<int>();
@@ -43,7 +43,10 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
                 if (view == null)
                     return null;
 
-                return Kind == ProxyKind.Lattice ? Lattice : view.VertexDelta;
+                if (Kind == ProxyKind.Lattice)
+                    return view.LatticeDelta != null ? view.LatticeDelta : Lattice;
+
+                return view.VertexDelta;
             }
         }
 
@@ -53,6 +56,12 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
             {
                 if (Root == null || Points == null || Renderer == null)
                     return false;
+
+                if (Kind == ProxyKind.Shape)
+                {
+                    Mesh mesh = Asset != null ? Asset.Mesh : null;
+                    return mesh != null && mesh.vertexCount == Points.Length;
+                }
 
                 Vector3[] deltas = Deltas;
                 return deltas != null && deltas.Length == Points.Length;

@@ -3,15 +3,17 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
+using _Project._root.Scripts.ArtMesh.ArtForms.Editor.Core;
 using _Project._root.Scripts.ArtMesh.ArtForms.Runtime;
 
 namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
 {
     /// <summary>
-    /// Двусторонняя синхронизация прокси ↔ данные вида. Синхронизация абсолютная (смещение = позиция − база),
-    /// поэтому любые инструменты Unity и Undo/Redo работают без особой логики.
+    /// Двусторонняя синхронизация прокси ↔ данные вида. Синхронизация абсолютная (смещение = позиция − база).
     ///   • Корень прокси = трансформ вида: Position → offset (Z = глубина), Scale → scale. Поворот сбрасывается.
     ///   • Точки: полное 3D-смещение (Z = глубина точки).
+    /// Вершины пишутся в вид сразу, поэтому Undo ассета их откатывает. Решётка копится в LatticeDelta и
+    /// становится одним шагом Ctrl+Z на жест — см. LatticeGesture.
     /// </summary>
     public static class ProxySynchronizer
     {
@@ -27,6 +29,9 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
         {
             if (session.IsAlive == false)
                 return false;
+
+            if (session.Kind == ProxyKind.Shape)
+                return SyncShape(session);
 
             ArtFormsRenderer renderer = session.Renderer;
             ArtFormsAsset asset = session.Asset;
@@ -63,13 +68,8 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
             if (scale != root.localScale)
                 root.localScale = scale;
 
-            if ((view.Scale - scale).sqrMagnitude > TRANSFORM_EPSILON || (view.Offset - root.localPosition).sqrMagnitude > TRANSFORM_EPSILON)
-            {
-                Undo.RecordObject(asset, "Edit ArtForms view transform");
-                view.Scale = scale;
-                view.Offset = root.localPosition;
-                dirty = true;
-            }
+            bool lattice = session.Kind == ProxyKind.Lattice;
+            bool rootChanged = (view.Scale - scale).sqrMagnitude > TRANSFORM_EPSILON || (view.Offset - root.localPosition).sqrMagnitude > TRANSFORM_EPSILON;
 
             // 2) точки: смещение = локальная позиция − база − уже записанное
             List<int> moved = new List<int>();
@@ -95,9 +95,23 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
 
             HashSet<int> touched = new HashSet<int>(moved);
 
+            if (lattice && (rootChanged || moved.Count > 0))
+                LatticeGesture.NoteBeforeChange(session);
+
+            if (rootChanged)
+            {
+                if (lattice == false)
+                    Undo.RecordObject(asset, "Edit ArtForms view transform");
+
+                view.Scale = scale;
+                view.Offset = root.localPosition;
+                dirty = true;
+            }
+
             if (moved.Count > 0)
             {
-                Undo.RecordObject(asset, "Edit ArtForms view");
+                if (lattice == false)
+                    Undo.RecordObject(asset, "Edit ArtForms view");
 
                 float radius = SoftFalloff.RadiusFor(session);
                 bool soft = radius > SOFT_RADIUS_EPSILON && (long)count * moved.Count < SOFT_COST_LIMIT;
@@ -115,13 +129,52 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
             foreach (int index in touched)
                 session.Points[index].localPosition = bases[index] + deltas[index];
 
+            if (lattice)
+                LatticeGesture.Remember(session);
+
+            if (lattice && dirty)
+                LatticeGesture.KeepOpen();
+
             if (dirty)
             {
                 EditorUtility.SetDirty(asset);
                 renderer.Refresh();
             }
 
+            if (lattice && dirty == false)
+                LatticeGesture.CommitIfReleased(session);
+
             return dirty;
+        }
+
+        private static bool SyncShape(ProxySession session)
+        {
+            ArtFormsAsset asset = session.Asset;
+            Mesh mesh = asset.Mesh;
+            Vector3[] vertices = mesh.vertices;
+            bool moved = false;
+
+            for (int i = 0; i < session.Points.Length; i++)
+            {
+                Transform point = session.Points[i];
+
+                if (point == null)
+                    return false;
+
+                Vector3 position = point.localPosition;
+
+                if ((position - vertices[i]).sqrMagnitude <= MOVE_EPSILON)
+                    continue;
+
+                vertices[i] = position;
+                moved = true;
+            }
+
+            if (moved == false)
+                return false;
+
+            MeshShape.ApplyPositions(asset, vertices);
+            return true;
         }
 
         /// <summary>Расставляет корень и все точки по данным вида (после Undo, внешних операций, смены параметров вида).</summary>

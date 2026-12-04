@@ -16,6 +16,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
         private static readonly int _idUseVert = Shader.PropertyToID("_UseVertEdit");
 
         private readonly MaterialPropertyBlock _mpb = new MaterialPropertyBlock();
+        private readonly ArtFormsOutline _outline = new ArtFormsOutline();
         private Vector4[] _vertBuf;
         private Texture2D _vertexTex;
 
@@ -27,7 +28,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
             renderer.sharedMaterials = new Material[] { fill };
         }
 
-        public void Apply(MeshRenderer renderer, ArtFormsAsset asset, ArtFormsState state)
+        public void Apply(MeshRenderer renderer, ArtFormsAsset asset, ArtFormsState state, Mesh mesh, Vector3[] editorLattice)
         {
             renderer.GetPropertyBlock(_mpb);
             _mpb.SetVector(_idPalette, new Vector4(asset.PaletteUv.x, asset.PaletteUv.y, 0f, 0f));
@@ -35,7 +36,8 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
             _mpb.SetVector(_idOffset, state.Offset);
 
             int vertexCount = state.VertexDelta.Length;
-            bool useVertices = state.HasVertexDelta && vertexCount > 0;
+            bool hasEditorLattice = editorLattice != null && editorLattice.Length == vertexCount;
+            bool useVertices = (state.HasVertexDelta || hasEditorLattice) && vertexCount > 0;
 
             if (useVertices)
             {
@@ -52,7 +54,14 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
                 }
 
                 for (int i = 0; i < vertexCount; i++)
-                    _vertBuf[i] = new Vector4(state.VertexDelta[i].x, state.VertexDelta[i].y, state.VertexDelta[i].z, 0f);
+                {
+                    Vector3 value = state.VertexDelta[i];
+
+                    if (hasEditorLattice)
+                        value += editorLattice[i];
+
+                    _vertBuf[i] = new Vector4(value.x, value.y, value.z, 0f);
+                }
 
                 _vertexTex.SetPixelData(_vertBuf, 0);
                 _vertexTex.Apply(false);
@@ -61,6 +70,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
             }
 
             _mpb.SetFloat(_idUseVert, useVertices ? 1f : 0f);
+            _outline.Upload(mesh, _mpb, asset.VertexOutlined);
             renderer.SetPropertyBlock(_mpb);
         }
 
@@ -68,6 +78,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
         {
             DestroySafe(_vertexTex);
             _vertexTex = null;
+            _outline.Dispose();
         }
 
         private static void DestroySafe(UnityEngine.Object target)

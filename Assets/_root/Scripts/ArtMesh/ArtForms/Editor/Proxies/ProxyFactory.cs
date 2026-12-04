@@ -22,7 +22,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
 
             if (asset == null || asset.Mesh == null)
             {
-                error = "The renderer has no asset with a baked mesh (Mesh tab → Bake).";
+                error = "The renderer has no asset with a built mesh (Mesh tab → Build).";
                 return null;
             }
 
@@ -48,7 +48,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
 
                 if (geometry == null || geometry.IsValid == false)
                 {
-                    error = "The mesh has no ArtForms data. Bake again.";
+                    error = "The mesh has no ArtForms data. Build again.";
                     return null;
                 }
 
@@ -64,6 +64,14 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
 
             renderer.Refresh();
 
+            if (kind == ProxyKind.Lattice)
+            {
+                LatticeGesture.ResetTracking();
+
+                if (view.LatticeDelta == null || view.LatticeDelta.Length != count)
+                    view.LatticeDelta = new Vector3[count];
+            }
+
             ProxySession session = new ProxySession
             {
                 Renderer = renderer,
@@ -72,9 +80,13 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
                 Options = options,
                 Cols = asset.LatticeCols,
                 Rows = asset.LatticeRows,
-                Lattice = kind == ProxyKind.Lattice ? new Vector3[count] : null
+                Lattice = kind == ProxyKind.Lattice ? view.LatticeDelta : null
             };
             renderer.LatticePreview = session.Lattice;
+
+            if (kind == ProxyKind.Lattice)
+                renderer.Refresh();
+
             session.Root = new GameObject(ROOT_NAME) { hideFlags = FLAGS };
             session.Root.transform.SetParent(renderer.transform, false);
             ProxyGeometry.PlaceRoot(session);
@@ -107,12 +119,56 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies
             return session;
         }
 
+        public static ProxySession CreateShape(ArtFormsRenderer renderer, ProxyOptions options, out string error)
+        {
+            error = null;
+            ArtFormsAsset asset = renderer != null ? renderer.Asset : null;
+
+            if (asset == null || asset.Mesh == null)
+            {
+                error = "The renderer has no asset with a baked mesh.";
+                return null;
+            }
+
+            CleanupOrphans(renderer);
+            int count = asset.VertexCount;
+            ProxySession session = new ProxySession
+            {
+                Renderer = renderer,
+                ViewIndex = -1,
+                Kind = ProxyKind.Shape,
+                Options = options
+            };
+            session.Root = new GameObject(ROOT_NAME) { hideFlags = FLAGS };
+            session.Root.transform.SetParent(renderer.transform, false);
+            ProxyGeometry.PlaceRoot(session);
+            session.Points = new Transform[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                string indexText = i.ToString();
+                GameObject point = new GameObject("v " + indexText) { hideFlags = FLAGS };
+                point.transform.SetParent(session.Root.transform, false);
+                session.Points[i] = point.transform;
+                ProxyGeometry.Place(session, i);
+            }
+
+            ProxyRegistry.Register(session);
+            return session;
+        }
+
         public static void Destroy(ProxySession session)
         {
             if (session == null)
                 return;
 
             ProxyRegistry.Unregister(session);
+
+            if (session.Kind == ProxyKind.Lattice)
+            {
+                LatticeGesture.ClearTransformHistory(session);
+                LatticeGesture.ResetTracking();
+            }
 
             if (session.Root != null)
                 UnityEngine.Object.DestroyImmediate(session.Root);

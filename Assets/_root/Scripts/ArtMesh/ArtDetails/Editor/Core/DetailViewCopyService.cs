@@ -122,8 +122,10 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
 
             for (int i = 0; i < view.PartDeltas.Count; i++)
             {
-                Vector3[] source = view.PartDeltas[i].Vertices;
+                ArtDetailPartDelta partDelta = view.PartDeltas[i];
+                Vector3[] source = partDelta.Vertices;
                 Vector3[] vertices = source != null ? (Vector3[])source.Clone() : null;
+                Vector3[] lattice = partDelta.Lattice != null ? (Vector3[])partDelta.Lattice.Clone() : null;
 
                 if (mirrorX && vertices != null)
                 {
@@ -131,7 +133,13 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
                         vertices[vertex] = new Vector3(-vertices[vertex].x, vertices[vertex].y, vertices[vertex].z);
                 }
 
-                copy.PartDeltas.Add(new ArtDetailPartDelta { Vertices = vertices });
+                if (mirrorX && lattice != null)
+                {
+                    for (int node = 0; node < lattice.Length; node++)
+                        lattice[node] = new Vector3(-lattice[node].x, lattice[node].y, lattice[node].z);
+                }
+
+                copy.PartDeltas.Add(new ArtDetailPartDelta { Vertices = vertices, Lattice = lattice });
             }
 
             return copy;

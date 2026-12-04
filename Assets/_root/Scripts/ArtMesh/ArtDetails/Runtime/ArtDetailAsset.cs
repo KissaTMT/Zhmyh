@@ -60,6 +60,9 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Runtime
 
                 int vertexCount = part.GridVertexCount;
 
+                if (delta.Lattice != null && delta.Lattice.Length != part.LatticeCount)
+                    delta.Lattice = null;
+
                 if (delta.Vertices != null && delta.Vertices.Length == vertexCount)
                     continue;
 

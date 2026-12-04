@@ -68,9 +68,12 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Scene
                 return;
 
             ArtFormsState state = target.State;
-            Vector3 p0 = ArtFormsEvaluator.FinalPos(asset, geometry, state, geometry.Triangles[binding.Triangle * 3]);
-            Vector3 p1 = ArtFormsEvaluator.FinalPos(asset, geometry, state, geometry.Triangles[binding.Triangle * 3 + 1]);
-            Vector3 p2 = ArtFormsEvaluator.FinalPos(asset, geometry, state, geometry.Triangles[binding.Triangle * 3 + 2]);
+            int i0 = geometry.Triangles[binding.Triangle * 3];
+            int i1 = geometry.Triangles[binding.Triangle * 3 + 1];
+            int i2 = geometry.Triangles[binding.Triangle * 3 + 2];
+            Vector3 p0 = ArtFormsEvaluator.FinalPos(asset, geometry, state, i0, target.EditorLatticeOffset(i0));
+            Vector3 p1 = ArtFormsEvaluator.FinalPos(asset, geometry, state, i1, target.EditorLatticeOffset(i1));
+            Vector3 p2 = ArtFormsEvaluator.FinalPos(asset, geometry, state, i2, target.EditorLatticeOffset(i2));
             Gizmos.color = _triangleColor;
             Gizmos.DrawLine(p0, p1);
             Gizmos.DrawLine(p1, p2);

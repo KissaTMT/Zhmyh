@@ -459,136 +459,211 @@ MonoBehaviour:
   - Name: 0
     Yaw: 0
     Pitch: 0
-    Position: {x: 0, y: 0, z: -0.01}
-    Euler: {x: 0, y: 0, z: 0}
+    Position: {x: -0, y: 0, z: -0.01}
+    Euler: {x: 0, y: -0, z: -0}
     Scale: {x: 1, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
-    LatticeDelta: []
-    VertexDelta: []
-  - Name: 270
-    Yaw: 270
-    Pitch: 0
-    Position: {x: -3, y: 0, z: -0.01}
-    Euler: {x: 0, y: 0, z: 0}
-    Scale: {x: 0.8, y: 1, z: 1}
-    PartDeltas:
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    LatticeDelta: []
-    VertexDelta: []
-  - Name: 315
-    Yaw: 315
-    Pitch: 0
-    Position: {x: -0.5, y: 0, z: -0.01}
-    Euler: {x: 0, y: 0, z: 0}
-    Scale: {x: 0.9, y: 1, z: 1}
-    PartDeltas:
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    LatticeDelta: []
-    VertexDelta: []
-  - Name: 292.5
-    Yaw: 292.5
-    Pitch: 0
-    Position: {x: -1, y: 0, z: -0.01}
-    Euler: {x: 0, y: 0, z: 0}
-    Scale: {x: 0.85, y: 1, z: 1}
-    PartDeltas:
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    LatticeDelta: []
-    VertexDelta: []
-  - Name: 247.5
-    Yaw: 247.5
-    Pitch: 0
-    Position: {x: -3, y: 0, z: -0.01}
-    Euler: {x: 0, y: 0, z: 0}
-    Scale: {x: 0.1, y: 1, z: 1}
-    PartDeltas:
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    LatticeDelta: []
-    VertexDelta: []
-  - Name: 45
-    Yaw: 45
-    Pitch: 0
-    Position: {x: 0.5, y: 0, z: -0.01}
-    Euler: {x: 0, y: 0, z: 0}
-    Scale: {x: 0.7, y: 1, z: 1}
-    PartDeltas:
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    LatticeDelta: []
-    VertexDelta: []
-  - Name: 67.5
-    Yaw: 67.5
-    Pitch: 0
-    Position: {x: 0.3, y: 0, z: -0.01}
-    Euler: {x: 0, y: 0, z: 0}
-    Scale: {x: 0.4, y: 1, z: 1}
-    PartDeltas:
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
-    - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 90
-    Yaw: 90
+    Yaw: 270
     Pitch: 0
-    Position: {x: 0.2, y: 0, z: 0.01}
-    Euler: {x: 0, y: 0, z: 0}
-    Scale: {x: 0, y: 1, z: 1}
+    Position: {x: -3, y: 0, z: -0.01}
+    Euler: {x: -0, y: -0, z: -0}
+    Scale: {x: 0.6, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
-  - Name: 80
-    Yaw: 80
+  - Name: 45
+    Yaw: 315
     Pitch: 0
-    Position: {x: -0.2, y: 0, z: -0.01}
-    Euler: {x: 0, y: 0, z: 0}
+    Position: {x: -0.5, y: 0, z: -0.01}
+    Euler: {x: -0, y: -0, z: -0}
+    Scale: {x: 0.8, y: 1, z: 1}
+    PartDeltas:
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    LatticeDelta: []
+    VertexDelta: []
+  - Name: 67.5
+    Yaw: 292.5
+    Pitch: 0
+    Position: {x: -1, y: 0, z: -0.01}
+    Euler: {x: -0, y: -0, z: -0}
+    Scale: {x: 0.7, y: 1, z: 1}
+    PartDeltas:
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    LatticeDelta: []
+    VertexDelta: []
+  - Name: 112.5
+    Yaw: 247.5
+    Pitch: 0
+    Position: {x: -3, y: 0, z: -0.01}
+    Euler: {x: -0, y: -0, z: -0}
+    Scale: {x: 0.1, y: 1, z: 1}
+    PartDeltas:
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    LatticeDelta: []
+    VertexDelta: []
+  - Name: 315
+    Yaw: 44.99997
+    Pitch: 0
+    Position: {x: 0.25, y: 0, z: -0.01}
+    Euler: {x: -0, y: -0, z: -0}
+    Scale: {x: 0.4, y: 1, z: 1}
+    PartDeltas:
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    LatticeDelta: []
+    VertexDelta: []
+  - Name: 292.5
+    Yaw: 67.49997
+    Pitch: 0
+    Position: {x: 0.3, y: 0, z: -0.01}
+    Euler: {x: -0, y: -0, z: -0}
+    Scale: {x: 0.2, y: 1, z: 1}
+    PartDeltas:
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    LatticeDelta: []
+    VertexDelta: []
+  - Name: 270
+    Yaw: 90
+    Pitch: 0
+    Position: {x: -0, y: 0, z: 0.01}
+    Euler: {x: -0, y: -0, z: -0}
     Scale: {x: 0, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
+    LatticeDelta: []
+    VertexDelta: []
+  - Name: 280
+    Yaw: 80
+    Pitch: 0
+    Position: {x: 0, y: 0, z: -0.01}
+    Euler: {x: -0, y: -0, z: -0}
+    Scale: {x: 0, y: 1, z: 1}
+    PartDeltas:
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    LatticeDelta: []
+    VertexDelta: []
+  - Name: 180
+    Yaw: 180
+    Pitch: 0
+    Position: {x: -0, y: 0, z: 0.1}
+    Euler: {x: -0, y: -0, z: -0}
+    Scale: {x: 0, y: 1, z: 1}
+    PartDeltas:
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
+    - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
 --- !u!43 &849442698533225852

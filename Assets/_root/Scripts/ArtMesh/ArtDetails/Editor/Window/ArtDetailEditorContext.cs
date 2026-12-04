@@ -1,3 +1,4 @@
+using _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core;
 using _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Scene;
 using _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Session;
 using _Project._root.Scripts.ArtMesh.ArtDetails.Runtime;
@@ -53,6 +54,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Window
         /// <summary>Снимает всё, что редактор навесил (сессию, предпросмотр).</summary>
         public void Release()
         {
+            DetailGridProxy.Destroy();
             EndEdit();
             EndPartEdit();
             ManualPreview = false;
@@ -133,6 +135,9 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Window
             bool changed = TickView();
 
             if (TickPart())
+                changed = true;
+
+            if (DetailGridProxy.Capture())
                 changed = true;
 
             return changed;

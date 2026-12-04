@@ -32,6 +32,10 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Core
         [FormerlySerializedAs("anchor")]
         public Vector2 Anchor = new Vector2(DEFAULT_ANCHOR, DEFAULT_ANCHOR);        // якорь радиальной сетки, 0..1 в прямоугольнике спрайта
 
+        public ArtFormsAsset ArcForm;       // отдельная форма дуги yaw −45…45, правится сама по себе
+
+        public ArtFormsAsset ProfileForm;   // отдельная форма профиля на yaw ±90, правится сама по себе
+
         private const float DEFAULT_ANCHOR = 0.5f;
     }
 }

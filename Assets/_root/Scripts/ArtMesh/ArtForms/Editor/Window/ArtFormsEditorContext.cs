@@ -59,6 +59,9 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
 
         public void SetTarget(ArtFormsRenderer renderer)
         {
+            if (Target != renderer)
+                MirrorAxisProxy.Destroy(Target);
+
             Release();
             Target = renderer;
             _authoring = null;
@@ -97,6 +100,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
             ViewIndex = index;
             ApplyViewSource();
             WireframeGizmo.Enabled = true;
+            ShowUnbakedLattice();
         }
 
         public void EndEdit()
@@ -105,6 +109,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
             ViewIndex = -1;
             ApplyViewSource();
             WireframeGizmo.Enabled = false;
+            ClearLatticePreview();
         }
 
         public void CreateProxies(ProxyKind kind)
@@ -127,12 +132,42 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
             SceneView.RepaintAll();
         }
 
+        public void CreateShapeProxies()
+        {
+            DestroyProxies();
+            Session = ProxyFactory.CreateShape(Target, ProxyOptions, out string error);
+
+            if (Session == null)
+            {
+                Message = error;
+                return;
+            }
+
+            Message = "";
+            Selection.activeGameObject = Session.Root;
+            SceneViewAligner.AlignToFront(Target.transform);
+            SceneView.RepaintAll();
+        }
+
+        public void RefreshShapeProxies()
+        {
+            if (Session == null || Session.Kind != ProxyKind.Shape)
+                return;
+
+            CreateShapeProxies();
+        }
+
         public void DestroyProxies()
         {
-            BakeLatticeSession();
+            KeepLattice();
             Spin = null;                      // прокрутка без сессии прокси не имеет смысла; данные остаются как есть
             ProxyFactory.Destroy(Session);
             Session = null;
+
+            if (IsEditing)
+                ShowUnbakedLattice();
+            else
+                ClearLatticePreview();
         }
 
         /// <summary>Расставляет прокси по данным вида (после изменения параметров вида или Undo).</summary>
@@ -153,13 +188,19 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
                 if (ViewIndex >= 0)
                     EndEdit();
 
+                ClearLatticePreview();
                 return;
             }
+
+            if (Session != null && Session.Kind == ProxyKind.Lattice && LatticeGesture.TryRestore(Session) == false)
+                DiscardLatticeProxies();
 
             ApplyViewSource();
 
             if (Session != null)
                 ProxySynchronizer.Reposition(Session);
+            else
+                ShowUnbakedLattice();
         }
 
         /// <summary>Вызывается каждый кадр: читает прокси и пишет в данные. true, если данные изменились.</summary>
@@ -316,10 +357,53 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
             SceneView.RepaintAll();
         }
 
-        private void BakeLatticeSession()
+        private void DiscardLatticeProxies()
         {
-            if (Session == null || Session.Kind != ProxyKind.Lattice || Session.Lattice == null)
+            Spin = null;
+            LatticeGesture.ResetTracking();
+
+            if (Session != null && Session.Renderer != null)
+                Session.Renderer.LatticePreview = null;
+
+            ProxyFactory.Destroy(Session);
+            Session = null;
+        }
+
+        private void ShowUnbakedLattice()
+        {
+            if (Target == null)
                 return;
+
+            ArtFormsAsset asset = Asset;
+            ArtFormsView view = EditedView;
+            Vector3[] lattice = view != null ? view.LatticeDelta : null;
+
+            if (asset != null && lattice != null && lattice.Length == asset.LatticeCount)
+                Target.LatticePreview = lattice;
+            else
+                Target.LatticePreview = null;
+
+            Target.Refresh();
+            SceneView.RepaintAll();
+        }
+
+        private void ClearLatticePreview()
+        {
+            if (Target == null || Target.LatticePreview == null)
+                return;
+
+            Target.LatticePreview = null;
+            Target.Refresh();
+            SceneView.RepaintAll();
+        }
+
+        /// <summary>Оставляет решётку на виде. В вершины не запекает: её читает только редактор.</summary>
+        private void KeepLattice()
+        {
+            if (Session == null || Session.Kind != ProxyKind.Lattice)
+                return;
+
+            LatticeGesture.CommitOpen(Session);
 
             ArtFormsView view = Session.View;
             ArtFormsAsset asset = Session.Asset;
@@ -327,30 +411,27 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
             if (view == null || asset == null)
                 return;
 
-            if (HasOffset(Session.Lattice) == false)
-            {
-                if (Target != null)
-                    Target.LatticePreview = null;
+            Vector3[] lattice = view.LatticeDelta;
+            bool trackedLattice = lattice != null && lattice.Length == asset.LatticeCount;
 
+            if (trackedLattice == false)
+                return;
+
+            if (HasOffset(lattice))
+            {
+                EditorUtility.SetDirty(asset);
                 return;
             }
 
-            Undo.RecordObject(asset, "Bake lattice into vertices");
-            ArtFormsLatticeBake.Add(asset, EnsureVertexDelta(asset, view), Session.Lattice);
-            EditorUtility.SetDirty(asset);
+            if (LatticeGesture.IsTracked)
+            {
+                Undo.RecordObject(asset, "Edit ArtForms lattice");
+                view.LatticeDelta = null;
+                EditorUtility.SetDirty(asset);
+                return;
+            }
 
-            if (Target != null)
-                Target.LatticePreview = null;
-        }
-
-        private static Vector3[] EnsureVertexDelta(ArtFormsAsset asset, ArtFormsView view)
-        {
-            int vertexCount = asset.VertexCount;
-
-            if (view.VertexDelta == null || view.VertexDelta.Length != vertexCount)
-                view.VertexDelta = new Vector3[vertexCount];
-
-            return view.VertexDelta;
+            view.LatticeDelta = null;
         }
 
         private static bool HasOffset(Vector3[] values)

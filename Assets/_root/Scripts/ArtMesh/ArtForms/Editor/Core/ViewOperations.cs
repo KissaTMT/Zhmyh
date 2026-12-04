@@ -66,6 +66,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Core
             Begin(asset, "Reset view");
             ArtFormsView view = asset.Views[index];
             view.VertexDelta = null;
+            view.LatticeDelta = null;
             view.Scale = Vector3.one;
             view.Offset = Vector3.zero;
             End(asset);

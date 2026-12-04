@@ -267,6 +267,8 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Window
                 if (GUILayout.Button("Delete Proxies"))
                     DetailGridProxy.Destroy();
             }
+
+            EditorGUILayout.LabelField("The grid stays on the view until Write Proxies To View. Play mode does not use it.", EditorStyles.miniLabel);
         }
 
         // Предпросмотр направления без камеры: источник вида цели подменяется через слой IArtFormsViewSource.

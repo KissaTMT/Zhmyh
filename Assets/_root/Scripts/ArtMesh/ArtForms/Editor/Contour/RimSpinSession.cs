@@ -61,11 +61,10 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Contour
             ArtFormsAsset asset = session.Asset;
             ArtFormsGeometry geometry = asset.Geometry;
             ArtFormsView view = session.View;
-            ArtFormsState state = session.Renderer.State;
 
             if (geometry == null || geometry.IsValid == false)
             {
-                error = "The mesh has no ArtForms data. Bake again.";
+                error = "The mesh has no ArtForms data. Build again.";
                 return null;
             }
 
@@ -84,11 +83,21 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Contour
 
             for (int k = 0; k < rayCount; k++)
             {
-                rim0[k] = ViewTransform.ToDisplay(view, ArtFormsEvaluator.ShapeFinal(asset, geometry, state, first + k));
+                rim0[k] = ViewTransform.VertexDisplay(asset, geometry, view, first + k);
                 locked[k] = session.LockedVertices.Contains(first + k);
             }
 
-            return new RimSpinSession(session, contour, options.PropagateInterior, (Vector3[])view.VertexDelta.Clone(), rim0, locked, rayCount, rings);
+            Vector3[] snapshot;
+
+            if (view.VertexDelta != null && view.VertexDelta.Length == geometry.VertexCount)
+                snapshot = (Vector3[])view.VertexDelta.Clone();
+            else
+                snapshot = new Vector3[geometry.VertexCount];
+
+            if (view.VertexDelta == null || view.VertexDelta.Length != snapshot.Length)
+                view.VertexDelta = new Vector3[snapshot.Length];
+
+            return new RimSpinSession(session, contour, options.PropagateInterior, snapshot, rim0, locked, rayCount, rings);
         }
 
         /// <summary>Пересчитывает кольцо для сдвига spin (в слотах) от снимка и записывает в вид.</summary>

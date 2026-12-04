@@ -13,14 +13,20 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
     [CreateAssetMenu(menuName = "ArtForms/Form Asset", fileName = "NewArtForm")]
     public sealed class ArtFormsAsset : ScriptableObject
     {
-        [Header("Mesh (created in ArtForms Editor → Mesh → Bake)")]
+        [Header("Mesh (created in ArtForms Editor → Mesh → Build)")]
         [FormerlySerializedAs("mesh")] public Mesh Mesh;
+
+        /// <summary>
+        /// Обводка по вершинам. false — рёбра этой вершины не обводятся.
+        /// Ребро рисуется, только если оба конца включены. null — обводка включена у всех.
+        /// </summary>
+        [HideInInspector] public bool[] VertexOutlined;
         [FormerlySerializedAs("topology")] public ArtFormsTopology Topology = new ArtFormsTopology();
 
         [Header("Deformation lattice (editor only)")]
         [FormerlySerializedAs("latticeCols")] [Range(MIN_LATTICE_DIM, LatticeMath.MAX_DIM)] public int LatticeCols = DEFAULT_LATTICE_DIM;
         [FormerlySerializedAs("latticeRows")] [Range(MIN_LATTICE_DIM, LatticeMath.MAX_DIM)] public int LatticeRows = DEFAULT_LATTICE_DIM;
-        [HideInInspector] [FormerlySerializedAs("latticeMin")] public Vector2 LatticeMin; // область сетки, задаётся при Bake
+        [HideInInspector] [FormerlySerializedAs("latticeMin")] public Vector2 LatticeMin; // область сетки, задаётся при Build и правке формы
         [HideInInspector] [FormerlySerializedAs("latticeSize")] public Vector2 LatticeSize;
         [FormerlySerializedAs("paletteUv")] public Vector2 PaletteUv = new Vector2(DEFAULT_PALETTE_COORD, DEFAULT_PALETTE_COORD); // центр текселя на общем листе
 
@@ -58,7 +64,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
         }
 
         /// <summary>
-        /// Не трогает ещё не запечённую решётку. После миграции сбрасывает правки вершин, если сменилось число вершин.
+        /// Сбрасывает решётку, если сменился её размер, и правки вершин, если сменилось число вершин.
         /// </summary>
         public bool EnsureViewData()
         {
@@ -70,13 +76,19 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
 
             bool changed = false;
             int vertexCount = VertexCount;
+            int latticeCount = LatticeCount;
 
             for (int i = 0; i < Views.Count; i++)
             {
                 ArtFormsView view = Views[i];
 
-                if (view.LatticeDelta != null && view.LatticeDelta.Length > 0)
-                    continue;
+                if (view.LatticeDelta != null && view.LatticeDelta.Length > 0 && view.LatticeDelta.Length != latticeCount)
+                {
+                    string viewName = view.Name;
+                    Debug.LogWarning("ArtForms: lattice for view '" + viewName + "' was reset: lattice size changed.", this);
+                    view.LatticeDelta = null;
+                    changed = true;
+                }
 
                 if (view.VertexDelta != null && vertexCount > 0 && view.VertexDelta.Length != vertexCount)
                 {

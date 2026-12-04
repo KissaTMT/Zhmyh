@@ -6,12 +6,15 @@ using UnityEngine.Serialization;
 
 namespace _Project._root.Scripts.ArtMesh.ArtDetails.Runtime
 {
-    /// <summary>Смещения вершин одной части в одном виде. Пустой массив — сетка без правок.</summary>
+    /// <summary>Смещения одной части в одном виде. Пустые массивы — без правок. Решётку читает только редактор.</summary>
     [Serializable]
     public sealed class ArtDetailPartDelta
     {
         [FormerlySerializedAs("vertices")]
         public Vector3[] Vertices;
+
+        [HideInInspector]
+        public Vector3[] Lattice;
     }
 
     /// <summary>

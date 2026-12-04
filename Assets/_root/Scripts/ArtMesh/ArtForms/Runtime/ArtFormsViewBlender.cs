@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,10 +18,15 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
         private const float FULL_TURN = 360f;
 
         private float[] _weights = new float[0];
+        private Vector3[] _latticeScratch;
+        private ArtFormsView _singleView;
+        private bool _fromSingleView;
 
         /// <summary>Состояние ровно одного вида (превью, редактор).</summary>
         public void FromView(ArtFormsView view, ArtFormsState state)
         {
+            _fromSingleView = true;
+            _singleView = view;
             state.Clear();
             state.Scale = Vector3.zero;
             Accumulate(view, state, 1f);
@@ -29,6 +35,8 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
         /// <summary>Смесь видов для направления камеры l (локальные оси детали).</summary>
         public void Blend(ArtFormsAsset asset, Vector3 l, ArtFormsState state)
         {
+            _fromSingleView = false;
+            _singleView = null;
             state.Clear();
             List<ArtFormsView> views = asset.Views;
 
@@ -63,11 +71,56 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
                 ApplyLayer(views, above, yaw, pitchBlend);
             }
 
+            bool mixed = false;
+
             for (int i = 0; i < views.Count; i++)
             {
-                if (_weights[i] > 0f)
-                    Accumulate(views[i], state, _weights[i]);
+                if (_weights[i] <= 0f)
+                    continue;
+
+                mixed = true;
+                Accumulate(views[i], state, _weights[i]);
             }
+
+            if (mixed == false)
+                state.Scale = Vector3.one;
+        }
+
+        /// <summary>
+        /// Складывает решётки видов в отдельный буфер. В состояние не пишет: буфер добавляют при отрисовке.
+        /// true, если в буфере есть смещение.
+        /// </summary>
+        public bool WriteEditorLattice(ArtFormsAsset asset, Vector3[] destination)
+        {
+            if (destination == null)
+                return false;
+
+            Array.Clear(destination, 0, destination.Length);
+
+            if (asset == null)
+                return false;
+
+            if (_fromSingleView)
+                return AddViewLattice(asset, _singleView, destination, 1f);
+
+            List<ArtFormsView> views = asset.Views;
+
+            if (views == null)
+                return false;
+
+            bool any = false;
+            int count = Mathf.Min(views.Count, _weights.Length);
+
+            for (int i = 0; i < count; i++)
+            {
+                if (_weights[i] <= 0f)
+                    continue;
+
+                if (AddViewLattice(asset, views[i], destination, _weights[i]))
+                    any = true;
+            }
+
+            return any;
         }
 
         private void ApplyLayer(List<ArtFormsView> views, float layerPitch, float yaw, float layerWeight)
@@ -101,6 +154,9 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
             for (int i = 0; i < views.Count; i++)
             {
                 ArtFormsView view = views[i];
+
+                if (view.IsEnabled == false)
+                    continue;
 
                 if (Mathf.Abs(view.Pitch - layerPitch) >= PITCH_TOLERANCE)
                     continue;
@@ -168,6 +224,9 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
 
             for (int i = 0; i < views.Count; i++)
             {
+                if (views[i].IsEnabled == false)
+                    continue;
+
                 float layerPitch = views[i].Pitch;
 
                 if (layerPitch < minPitch)
@@ -202,6 +261,40 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
                 for (int j = 0; j < s.VertexDelta.Length; j++)
                     s.VertexDelta[j] += w * v.VertexDelta[j];
             }
+        }
+
+        private bool AddViewLattice(ArtFormsAsset asset, ArtFormsView view, Vector3[] destination, float weight)
+        {
+            if (view == null || view.LatticeDelta == null || view.LatticeDelta.Length != asset.LatticeCount)
+                return false;
+
+            if (HasLatticeOffset(view.LatticeDelta) == false)
+                return false;
+
+            int count = destination.Length;
+
+            if (_latticeScratch == null || _latticeScratch.Length != count)
+                _latticeScratch = new Vector3[count];
+            else
+                Array.Clear(_latticeScratch, 0, count);
+
+            ArtFormsLatticeBake.Add(asset, _latticeScratch, view.LatticeDelta);
+
+            for (int i = 0; i < count; i++)
+                destination[i] += weight * _latticeScratch[i];
+
+            return true;
+        }
+
+        private static bool HasLatticeOffset(Vector3[] lattice)
+        {
+            for (int i = 0; i < lattice.Length; i++)
+            {
+                if (lattice[i].sqrMagnitude > 0f)
+                    return true;
+            }
+
+            return false;
         }
     }
 }

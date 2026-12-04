@@ -8,17 +8,14 @@ using _Project._root.Scripts.ArtMesh.ArtForms.Runtime;
 namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Core
 {
     /// <summary>
-    /// Запекает меш из Source Sprite (данные авторинга) в под-ассет ArtFormsAsset и обновляет зависящие данные:
-    /// раскладку вершин, область сетки, данные видов.
+    /// Построение и запекание меша разделены.
+    /// Build собирает вершины и треугольники из спрайта.
+    /// Правка формы после этого пересчитывает UV обводки.
+    /// Bake записывает UV уже собранного меша и не строит его заново.
     /// </summary>
     public static class ArtFormsBaker
     {
-        private const int INDEX_32_VERTEX_THRESHOLD = 65000;
-        private const float MIN_LATTICE_PAD = 0.05f;
-        private const float LATTICE_PAD_FRACTION = 0.15f;
-        private const float MIRROR_SPAN = 2f;
-
-        public static bool Bake(ArtFormsAsset asset, ArtFormsAuthoring authoring, out string error)
+        public static bool Build(ArtFormsAsset asset, ArtFormsAuthoring authoring, out string error)
         {
             error = null;
 
@@ -53,42 +50,17 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Core
                 return false;
             }
 
-            Undo.RecordObject(asset, "Bake ArtForms");
-            Undo.RecordObject(authoring, "Bake ArtForms");
+            Undo.RecordObject(asset, "Build ArtForms mesh");
+            Undo.RecordObject(authoring, "Build ArtForms mesh");
             authoring.Anchor = anchor;
-
-            Mesh mesh = asset.Mesh;
-            bool created = mesh == null || AssetDatabase.IsSubAsset(mesh) == false;
-
-            if (created)
-            {
-                string assetName = asset.name;
-                string meshName = assetName + "_Mesh";
-                mesh = new Mesh { name = meshName };
-            }
-            else
-                mesh.Clear();
-
-            mesh.indexFormat = data.Vertices.Length > INDEX_32_VERTEX_THRESHOLD
-                ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-            mesh.vertices = data.Vertices;
-            mesh.SetUVs(0, data.Normals);           // UV0 = нормаль внешнего кольца для фрагментной обводки
-            mesh.subMeshCount = 1;
-            mesh.SetTriangles(data.Triangles, 0);
-            mesh.bounds = data.Bounds;
-
-            if (created)
-                AssetDatabase.AddObjectToAsset(mesh, asset);
-
-            asset.Mesh = mesh;
+            Mesh mesh = EnsureMesh(asset);
+            Undo.RecordObject(mesh, "Build ArtForms mesh");
             asset.Topology.Rays = authoring.Build.Rays;
             asset.Topology.Rings = authoring.Build.Rings;
             asset.Topology.RingBias = authoring.Build.RingBias;
-
-            UpdateLatticeArea(asset, data.Vertices);
-            asset.InvalidateGeometry();
+            asset.VertexOutlined = null;
+            MeshShape.Write(asset, data.Vertices, data.Triangles);
             asset.EnsureViewData();
-
             EditorUtility.SetDirty(mesh);
             EditorUtility.SetDirty(asset);
             EditorUtility.SetDirty(authoring);
@@ -96,23 +68,43 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Core
             return true;
         }
 
-        /// <summary>Сетка симметрична относительно x = 0 (нужно для зеркальных видов) и чуть больше формы (под обводку).</summary>
-        private static void UpdateLatticeArea(ArtFormsAsset asset, Vector3[] vertices)
+        /// <summary>Пересчитывает UV обводки текущего меша. Вершины и треугольники не меняет.</summary>
+        public static bool Bake(ArtFormsAsset asset, out string error)
         {
-            float halfWidth = 0f;
-            float minY = float.MaxValue;
-            float maxY = float.MinValue;
+            error = null;
+            Mesh mesh = asset != null ? asset.Mesh : null;
 
-            foreach (Vector3 vertex in vertices)
+            if (mesh == null)
             {
-                halfWidth = Mathf.Max(halfWidth, Mathf.Abs(vertex.x));
-                minY = Mathf.Min(minY, vertex.y);
-                maxY = Mathf.Max(maxY, vertex.y);
+                error = "Build the mesh first.";
+                return false;
             }
 
-            float pad = Mathf.Max(MIN_LATTICE_PAD, (maxY - minY) * LATTICE_PAD_FRACTION);
-            asset.LatticeMin = new Vector2(-halfWidth - pad, minY - pad);
-            asset.LatticeSize = new Vector2(MIRROR_SPAN * (halfWidth + pad), maxY - minY + MIRROR_SPAN * pad);
+            Vector3[] vertices = mesh.vertices;
+            int[] triangles = mesh.triangles;
+            Undo.RecordObject(mesh, "Bake ArtForms");
+            Undo.RecordObject(asset, "Bake ArtForms");
+            MeshShape.Write(asset, vertices, triangles);
+            asset.EnsureViewData();
+            EditorUtility.SetDirty(mesh);
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            return true;
+        }
+
+        private static Mesh EnsureMesh(ArtFormsAsset asset)
+        {
+            Mesh mesh = asset.Mesh;
+            bool created = mesh == null || AssetDatabase.IsSubAsset(mesh) == false;
+
+            if (created == false)
+                return mesh;
+
+            string meshName = asset.name + "_Mesh";
+            mesh = new Mesh { name = meshName };
+            AssetDatabase.AddObjectToAsset(mesh, asset);
+            asset.Mesh = mesh;
+            return mesh;
         }
     }
 }

@@ -6,7 +6,7 @@ using _Project._root.Scripts.ArtMesh.ArtForms.Runtime;
 
 namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Scene
 {
-    /// <summary>Хэндл якоря радиальной сетки. Двигает authoring.anchor; меш пересобирается кнопкой Bake.</summary>
+    /// <summary>Хэндл якоря радиальной сетки. Двигает authoring.anchor; меш пересобирается кнопкой Build.</summary>
     public static class AnchorHandleTool
     {
         private const float HANDLE_SIZE = 0.05f;
@@ -30,7 +30,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Scene
             Handles.color = _anchorColor;
             EditorGUI.BeginChangeCheck();
             Vector3 nextPoint = Handles.FreeMoveHandle(localPoint, size, Vector3.zero, Handles.DotHandleCap);
-            Handles.Label(localPoint, "  mesh anchor (then Bake)");
+            Handles.Label(localPoint, "  mesh anchor (then Build)");
 
             if (EditorGUI.EndChangeCheck())
             {

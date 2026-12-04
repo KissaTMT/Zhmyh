@@ -50,7 +50,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Runtime
             else
                 entry = _scratch;
 
-            entry.Count = _calculator.Compute(target.Asset, target.State, entry.Points);
+            entry.Count = _calculator.Compute(target.Asset, target.State, entry.Points, target);
             points = entry.Points;
             return entry.Count;
         }

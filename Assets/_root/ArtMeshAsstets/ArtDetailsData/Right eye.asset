@@ -642,11 +642,17 @@ MonoBehaviour:
     Scale: {x: 1, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 90
@@ -654,14 +660,20 @@ MonoBehaviour:
     Pitch: 0
     Position: {x: 3, y: 0, z: -0.01}
     Euler: {x: -0, y: 0, z: 0}
-    Scale: {x: 0.8, y: 1, z: 1}
+    Scale: {x: 0.6, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 45
@@ -669,14 +681,20 @@ MonoBehaviour:
     Pitch: 0
     Position: {x: 0.5, y: 0, z: -0.01}
     Euler: {x: -0, y: 0, z: 0}
-    Scale: {x: 0.9, y: 1, z: 1}
+    Scale: {x: 0.8, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 67.5
@@ -684,14 +702,20 @@ MonoBehaviour:
     Pitch: 0
     Position: {x: 1, y: 0, z: -0.01}
     Euler: {x: -0, y: 0, z: 0}
-    Scale: {x: 0.85, y: 1, z: 1}
+    Scale: {x: 0.7, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 112.5
@@ -702,26 +726,38 @@ MonoBehaviour:
     Scale: {x: 0.1, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 315
     Yaw: 315.00003
     Pitch: 0
-    Position: {x: -0.5, y: 0, z: -0.01}
+    Position: {x: -0.25, y: 0, z: -0.01}
     Euler: {x: -0, y: 0, z: 0}
-    Scale: {x: 0.7, y: 1, z: 1}
+    Scale: {x: 0.4, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 292.5
@@ -729,44 +765,62 @@ MonoBehaviour:
     Pitch: 0
     Position: {x: -0.3, y: 0, z: -0.01}
     Euler: {x: -0, y: 0, z: 0}
-    Scale: {x: 0.4, y: 1, z: 1}
+    Scale: {x: 0.2, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 270
     Yaw: 270
     Pitch: 0
-    Position: {x: -0.2, y: 0, z: 0.01}
+    Position: {x: 0, y: 0, z: 0.01}
     Euler: {x: -0, y: 0, z: 0}
     Scale: {x: 0, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 280
     Yaw: 280
     Pitch: 0
-    Position: {x: 0.2, y: 0, z: -0.01}
+    Position: {x: -0, y: 0, z: -0.01}
     Euler: {x: -0, y: 0, z: 0}
     Scale: {x: 0, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
   - Name: 180
@@ -777,11 +831,17 @@ MonoBehaviour:
     Scale: {x: 0, y: 1, z: 1}
     PartDeltas:
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     - Vertices: []
+      Lattice: []
     LatticeDelta: []
     VertexDelta: []
 --- !u!43 &1176952030249557428

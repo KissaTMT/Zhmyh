@@ -1,3 +1,4 @@
+using System;
 using _Project._root.Scripts.ArtMesh.ArtDetails.Runtime;
 using _Project._root.Scripts.ArtMesh.ArtForms.Runtime;
 using UnityEditor;
@@ -6,7 +7,8 @@ using UnityEngine;
 namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
 {
     /// <summary>
-    /// Прокси регулярной сетки выбранной части. Смещения живут в сессии и по записи добавляются к дельтам вершин.
+    /// Прокси регулярной сетки выбранной части. Смещения пишутся на вид и переживают сессию редактора.
+    /// Рантайм их не читает. В вершины они попадают только по явной записи.
     /// </summary>
     public static class DetailGridProxy
     {
@@ -46,14 +48,24 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
             int columns = Mathf.Clamp(part.LatticeColumns, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
             int rows = Mathf.Clamp(part.LatticeRows, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
             _lattice = new Vector3[columns * rows];
+            Vector3[] saved = detail.Asset.Views[viewIndex].PartDeltas[partIndex].Lattice;
+
+            if (saved != null && saved.Length == _lattice.Length)
+                Array.Copy(saved, _lattice, _lattice.Length);
+
             _root = new GameObject(ROOT_NAME) { hideFlags = HIDE_FLAGS }.transform;
             _root.SetParent(detail.transform, false);
             Place(columns, rows);
         }
 
+        public static bool Capture()
+        {
+            return Store(false);
+        }
+
         public static void WriteBack()
         {
-            Commit();
+            Store(true);
             ArtDetailPart part = Part();
 
             if (part == null || _lattice == null)
@@ -66,10 +78,10 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
 
         public static void Destroy()
         {
-            Commit();
+            Store(false);
 
             if (_root != null)
-                Object.DestroyImmediate(_root.gameObject);
+                UnityEngine.Object.DestroyImmediate(_root.gameObject);
 
             _root = null;
             _detail = null;
@@ -78,40 +90,64 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
             _lattice = null;
         }
 
-        private static void Commit()
+        /// <summary>true — добавить сетку к вершинам и забыть её. false — только записать смещения на вид.</summary>
+        private static bool Store(bool bake)
         {
             ArtDetailPart part = Part();
 
             if (_root == null || part == null || _lattice == null || _viewIndex < 0)
-                return;
+                return false;
 
             int columns = Mathf.Clamp(part.LatticeColumns, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
             int rows = Mathf.Clamp(part.LatticeRows, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
-            Read(columns, rows);
 
-            if (HasOffset(_lattice) == false)
+            if (columns * rows != _lattice.Length)
+                return false;
+
+            Read(columns, rows);
+            ArtDetailAsset asset = _detail.Asset;
+            asset.EnsureData();
+
+            if (_viewIndex >= asset.Views.Count)
+                return false;
+
+            ArtDetailView view = asset.Views[_viewIndex];
+            ArtDetailPartDelta delta = view.PartDeltas[_partIndex];
+            bool hasOffset = HasOffset(_lattice);
+
+            if (bake == false && Same(delta.Lattice, _lattice))
+                return false;
+
+            if (bake && hasOffset == false && (delta.Lattice == null || delta.Lattice.Length == 0))
+                return false;
+
+            if (bake)
+            {
+                int vertexCount = part.GridVertexCount;
+
+                if (delta.Vertices == null || delta.Vertices.Length != vertexCount)
+                    delta.Vertices = new Vector3[vertexCount];
+
+                Undo.RecordObject(asset, "Bake detail lattice");
+
+                if (hasOffset)
+                    ArtDetailLatticeBake.Add(part, delta.Vertices, _lattice);
+            }
+
+            if (hasOffset == false || bake)
+                delta.Lattice = null;
+            else
+                delta.Lattice = (Vector3[])_lattice.Clone();
+
+            EditorUtility.SetDirty(asset);
+
+            if (bake)
             {
                 for (int i = 0; i < _lattice.Length; i++)
                     _lattice[i] = Vector3.zero;
-
-                return;
             }
 
-            ArtDetailAsset asset = _detail.Asset;
-            asset.EnsureData();
-            ArtDetailView view = asset.Views[_viewIndex];
-            ArtDetailPartDelta delta = view.PartDeltas[_partIndex];
-            int vertexCount = part.GridVertexCount;
-
-            if (delta.Vertices == null || delta.Vertices.Length != vertexCount)
-                delta.Vertices = new Vector3[vertexCount];
-
-            Undo.RecordObject(asset, "Bake detail lattice");
-            ArtDetailLatticeBake.Add(part, delta.Vertices, _lattice);
-            EditorUtility.SetDirty(asset);
-
-            for (int i = 0; i < _lattice.Length; i++)
-                _lattice[i] = Vector3.zero;
+            return true;
         }
 
         private static void Place(int columns, int rows)
@@ -168,6 +204,22 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Editor.Core
                 return null;
 
             return _detail.Asset.Parts[_partIndex];
+        }
+
+        private static bool Same(Vector3[] saved, Vector3[] current)
+        {
+            bool currentHasOffset = HasOffset(current);
+
+            if (saved == null || saved.Length != current.Length)
+                return currentHasOffset == false;
+
+            for (int i = 0; i < current.Length; i++)
+            {
+                if ((saved[i] - current[i]).sqrMagnitude > OFFSET_EPSILON)
+                    return false;
+            }
+
+            return true;
         }
 
         private static bool HasOffset(Vector3[] values)

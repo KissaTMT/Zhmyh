@@ -2,6 +2,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+using _Project._root.Scripts.ArtMesh.ArtForms.Editor.Core;
 using _Project._root.Scripts.ArtMesh.ArtForms.Editor.Proxies;
 using _Project._root.Scripts.ArtMesh.ArtForms.Editor.Scene;
 using _Project._root.Scripts.ArtMesh.ArtForms.Runtime;
@@ -107,7 +108,13 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
 
         private void OnUpdate()
         {
-            if (_context != null && _context.Tick())
+            if (_context == null)
+                return;
+
+            if (_context.Target != null)
+                MirrorAxisProxy.FollowView(_context.Target);
+
+            if (_context.Tick())
                 Repaint();
         }
 
@@ -125,16 +132,40 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
             if (_context == null || _context.Target == null)
                 return;
 
+            MirrorAxisProxy.FollowView(_context.Target);
+
+            if (ViewsTab.AxisPivot == MirrorPivot.MeshCenter)
+                MirrorAxisProxy.DrawMeshCenter(_context.Target);
+
             if (_context.IsEditing)
             {
                 // контур виден при редактировании вида в любом режиме: и сетка, и вершины, и без прокси
                 ProxyOverlay.DrawContour(_context.Target, _context.EditedView, _context.OverlayContour());
                 ProxyOverlay.DrawLattice(_context.Session);
+                TrackLatticePointer();
             }
             else
             {
                 AnchorHandleTool.Draw(_context.Target, _context.Authoring(false));
             }
+        }
+
+        private static void TrackLatticePointer()
+        {
+            Event current = Event.current;
+
+            if (current == null)
+                return;
+
+            EventType type = current.type;
+
+            if (type != EventType.MouseDown && type != EventType.MouseDrag && type != EventType.MouseUp)
+                return;
+
+            if (current.button != 0)
+                return;
+
+            LatticeGesture.NotifyPointer(type != EventType.MouseUp);
         }
 
         private void OnGUI()

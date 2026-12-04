@@ -35,9 +35,10 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Editor.Window
             EditorGUILayout.LabelField("Editing view: " + viewName, EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Proxies are one GameObject per lattice node or vertex. Select them in the Scene view or Hierarchy and move them " +
-                "with the usual W/E/R tools, snapping, and Undo. A point's Z is its depth. The proxy root is the view transform: " +
+                "with the usual W/E/R tools and snapping. Ctrl+Z undoes the last drag after the mouse is released. " +
+                "On a lattice, that includes neighbors pulled by soft influence. A point's Z is its depth. The proxy root is the view transform: " +
                 "Position is the offset (Z is the view depth), and Scale is the scale. Rotation is not supported. " +
-                "When you are done, click Delete Proxies. The data stays on the view.", MessageType.None);
+                "Delete Proxies leaves the lattice on the view. The editor keeps drawing it; play mode does not.", MessageType.None);
 
             using (new EditorGUILayout.HorizontalScope())
             {

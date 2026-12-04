@@ -3,8 +3,8 @@ using UnityEngine;
 namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
 {
     /// <summary>
-    /// CPU-аналог вершинного шейдера. Конвейер: база → дельты вершин → scale/offset.
-    /// Чистые функции без зависимостей от компонентов.
+    /// CPU-аналог вершинного шейдера. Конвейер: база → дельты вершин → решётка → scale/offset.
+    /// Чистые функции без зависимостей от компонентов. Решётка приходит аргументом.
     /// </summary>
     public static class ArtFormsEvaluator
     {
@@ -29,8 +29,17 @@ namespace _Project._root.Scripts.ArtMesh.ArtForms.Runtime
             return q;
         }
 
-        /// <summary>Итоговая позиция в локальном пространстве детали (без обводки).</summary>
+        /// <summary>Итоговая позиция в локальном пространстве детали (без обводки и без решётки).</summary>
         public static Vector3 FinalPos(ArtFormsAsset a, ArtFormsGeometry g, ArtFormsState s, int i)
-            => Vector3.Scale(ShapeFinal(a, g, s, i), s.Scale) + s.Offset;
+            => FinalPos(a, g, s, i, Vector3.zero);
+
+        /// <summary>
+        /// Позиция, которую рисует шейдер: решётка добавляется к правке вершины до scale и offset.
+        /// </summary>
+        public static Vector3 FinalPos(ArtFormsAsset a, ArtFormsGeometry g, ArtFormsState s, int i, Vector3 latticeOffset)
+        {
+            Vector3 shape = ShapeFinal(a, g, s, i) + latticeOffset;
+            return Vector3.Scale(shape, s.Scale) + s.Offset;
+        }
     }
 }

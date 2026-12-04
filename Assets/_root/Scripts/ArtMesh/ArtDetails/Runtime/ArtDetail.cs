@@ -220,7 +220,7 @@ namespace _Project._root.Scripts.ArtMesh.ArtDetails.Runtime
                 return;
             }
 
-            _anchorValid = ArtDetailAnchorResolver.TryResolve(_target.Asset, _target.State, _binding, out _anchor);
+            _anchorValid = ArtDetailAnchorResolver.TryResolve(_target.Asset, _target.State, _binding, _target, out _anchor);
 
             if (_anchorValid && _paused == false && _asset != null)
             {
