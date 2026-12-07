@@ -286,7 +286,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 568e5006012d2e94e9499204d3d3a9a2, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 486461808}
@@ -408,7 +408,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 4c39a9044faf30c409b4b7a13b84fd76, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 486461808}
@@ -939,7 +939,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: df6f858124488894c93dcafdf7c4b1d8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtMesh.Legacy::_Project._root.Scripts.ArtMesh.Legacy.BillboardingMono
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.BillboardingMono
   IsTesting: 0
   RefTransform: {fileID: 486461809}
   Root: {fileID: 2057798163}

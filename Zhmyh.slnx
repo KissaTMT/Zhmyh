@@ -2,23 +2,15 @@
   <Project Path="Zenject.csproj" />
   <Project Path="Zenject-IntegrationTests-Editor.csproj" />
   <Project Path="Zenject-ReflectionBaking-Editor.csproj" />
+  <Project Path="ArtMesh.csproj" />
   <Project Path="Zenject-UnitTests-Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Zenject-Editor.csproj" />
-  <Project Path="ArtForms.Editor.csproj" />
   <Project Path="Zenject-IntegrationTests.csproj" />
-  <Project Path="ArtMesh.Legacy.Editor.csproj" />
-  <Project Path="ArtForms.Runtime.csproj" />
-  <Project Path="ArtConnections.Runtime.csproj" />
-  <Project Path="ArtConnections.Editor.csproj" />
+  <Project Path="ArtMesh.Editor.csproj" />
   <Project Path="Zenject-TestFramework.csproj" />
   <Project Path="UberWaterPlannerReflection.csproj" />
-  <Project Path="ArtDetails.Runtime.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Zenject-PoolMonitor-Editor.csproj" />
-  <Project Path="ArtDetails.Editor.csproj" />
-  <Project Path="ArtMotion.Runtime.csproj" />
-  <Project Path="ArtMotion.Editor.csproj" />
-  <Project Path="ArtMesh.Legacy.csproj" />
   <Project Path="ShaderGraphVariables.csproj" />
 </Solution>

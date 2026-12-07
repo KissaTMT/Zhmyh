@@ -1,7 +1,0 @@
-Копия болванки Жмыха до перевода деталей с Quad на Sprite.
-
-Вернуть:
-1. Закрой Unity.
-2. Скопируй ArtDetailsData поверх Assets/_root/ArtMeshAsstets/ArtDetailsData
-3. Скопируй Zhmyh.prefab и Zhmyh.prefab.meta поверх Assets/_root/ArtMeshAsstets/
-4. В Assets/_root/ArtMeshAsstets/Materials/Details.mat верни _MainTex на Zhmyh.png (guid 0df7d0b9ee998e34a93b64825543aa01). Сейчас там Details.png (guid 433bb750e0ee0fc4e9d200ef62cad25c).

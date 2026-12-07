@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c2ed0642e396ea64ca5e1e5a5f553ab8, type: 3}
   m_Name: Neck.authoring
-  m_EditorClassIdentifier: ArtForms.Editor::_Project._root.Scripts.ArtMesh.ArtForms.Editor.Core.ArtFormsAuthoring
+  m_EditorClassIdentifier: ArtMesh.Editor::_root.Scripts.ArtMesh.Editor.ArtForms.Core.ArtFormsAuthoring
   Target: {fileID: 11400000, guid: a1bb6153930f4f547ad2a12011db356c, type: 2}
   Build:
     Rays: 16

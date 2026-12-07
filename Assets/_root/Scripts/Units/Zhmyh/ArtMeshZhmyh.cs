@@ -7,14 +7,16 @@ using UnityEngine;
 /// восьмисторонний шифт заменён поворотом Root по направлению движения.
 /// Root — первый ребёнок, либо явно заданный _artRoot. Вперёд модели = +Z.
 /// </summary>
+[DefaultExecutionOrder(ArtMeshZhmyh.EXECUTION_ORDER)]
 public class ArtMeshZhmyh : Zhmyh
 {
+    public const int EXECUTION_ORDER = -30;
+
     public override State CurrentState => _sm.CurrentState;
 
     [SerializeField] Transform _artRoot;
 
     Quaternion _rootBindLocal;
-    ChildBind[] _visualBinds;
     StateMachine _sm;
     CharacterController _characterController;
     IMovementHandler _movementHandler;
@@ -46,8 +48,6 @@ public class ArtMeshZhmyh : Zhmyh
         var forward = _root.forward;
         forward.y = 0f;
         NotZeroMovementDirection = forward.sqrMagnitude > 0.0001f ? forward.normalized : Vector3.forward;
-
-        CacheVisualBinds();
 
         _movementHandler = new CCMovementHandler(_characterController);
         _gravity = new Gravity();
@@ -162,35 +162,6 @@ public class ArtMeshZhmyh : Zhmyh
 
         Quaternion yaw = Quaternion.FromToRotation(bindForward.normalized, worldDirection.normalized);
         _root.rotation = yaw * (_root.parent.rotation * _rootBindLocal);
-        HoldVisualWorldRotation();
-    }
-
-    void CacheVisualBinds()
-    {
-        int count = _root.childCount;
-        _visualBinds = new ChildBind[count];
-        for (int i = 0; i < count; i++)
-        {
-            Transform child = _root.GetChild(i);
-            _visualBinds[i] = new ChildBind { Transform = child, WorldRotation = child.rotation };
-        }
-    }
-
-    void HoldVisualWorldRotation()
-    {
-        if (_visualBinds == null) return;
-        for (int i = 0; i < _visualBinds.Length; i++)
-        {
-            Transform child = _visualBinds[i].Transform;
-            if (child == null) continue;
-            child.rotation = _visualBinds[i].WorldRotation;
-        }
-    }
-
-    struct ChildBind
-    {
-        public Transform Transform;
-        public Quaternion WorldRotation;
     }
 
     void SetupStateMachine()

@@ -11,7 +11,7 @@ description: Enforces this Unity project's C# style for namespaces, member order
 
 ## Структура файла и класса
 
-- **Namespace повторяет путь от папки** под `Assets/` (например, `_Project.Develop.Runtime.Gameplay.Features.Timer.Systems`). Префикс `_Project.` — обязателен.
+- **Namespace повторяет путь от папки** под `Assets/` (например, `_root.Develop.Runtime.Gameplay.Features.Timer.Systems`). Префикс `_root.` — обязателен.
 - **Порядок членов класса**: Поля → Конструктор → Свойства → Методы.
 - **Внутри каждого блока** — порядок по модификатору доступа: `public` → `protected` → `private`.
 - **События** относятся к полям (выше всех остальных полей).

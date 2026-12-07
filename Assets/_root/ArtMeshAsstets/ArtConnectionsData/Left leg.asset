@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab91aa61892e61e4493828333f6703d9, type: 3}
   m_Name: Left leg
-  m_EditorClassIdentifier: ArtConnections.Runtime::_Project._root.Scripts.ArtMesh.ArtConnections.Runtime.ArtConnectionAsset
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtConnections.ArtConnectionAsset
   Sides: 8
   Points:
   - Position: {x: 0.1, y: -0.75, z: 0}

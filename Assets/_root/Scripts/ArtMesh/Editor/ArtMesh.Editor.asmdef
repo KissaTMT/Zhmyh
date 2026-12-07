@@ -1,0 +1,18 @@
+{
+    "name": "ArtMesh.Editor",
+    "rootNamespace": "_root.Scripts.ArtMesh.Editor",
+    "references": [
+        "ArtMesh"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

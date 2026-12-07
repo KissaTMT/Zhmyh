@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f3c2a1b6e5d4c7091ab23de45f67890, type: 3}
   m_Name: Idle
-  m_EditorClassIdentifier: ArtMotion.Runtime::_Project._root.Scripts.ArtMesh.ArtMotion.Runtime.ArtMeshClip
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtMotion.ArtMeshClip
   Duration: 2.4
   PlaybackSpeed: 1
   Loop: 1

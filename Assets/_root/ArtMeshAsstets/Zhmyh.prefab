@@ -43,7 +43,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 663bcd38e0fc665499241c73ac50d035, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtConnections.Runtime::_Project._root.Scripts.ArtMesh.ArtConnections.Runtime.ArtConnectionPreview
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtConnections.ArtConnectionPreview
   _asset: {fileID: 11400000, guid: 94096cbf41b0c944ab00d92aacc804dd, type: 2}
   _character: {fileID: 3122154266823010134}
   _material: {fileID: 2100000, guid: 81d195ff89268ec40bf90f952e737f94, type: 2}
@@ -150,7 +150,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: aa708a1176b5ca14b88b1ced08a060b7, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -257,11 +257,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: a1bb6153930f4f547ad2a12011db356c, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
-  _viewSpace: {fileID: 4114421210443310164}
+  _viewSpace: {fileID: 7949498524168735996}
 --- !u!1 &1239161491252674021
 GameObject:
   m_ObjectHideFlags: 0
@@ -272,6 +272,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1359183351993336084}
   - component: {fileID: 3645146883082346533}
+  - component: {fileID: 4812736509182736406}
   m_Layer: 0
   m_Name: Head
   m_TagString: Untagged
@@ -294,7 +295,6 @@ Transform:
   m_Children:
   - {fileID: 5158170734494576619}
   - {fileID: 3592856447842700958}
-  - {fileID: 8147545725938892660}
   - {fileID: 4076365209614961257}
   - {fileID: 8714815252995121359}
   - {fileID: 3715100284719267690}
@@ -312,7 +312,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: df6f858124488894c93dcafdf7c4b1d8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BillboardingMono
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.BillboardingMono
   IsTesting: 0
   RefTransform: {fileID: 0}
   Root: {fileID: 1359183351993336084}
@@ -326,6 +326,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1880702506345647450}
   - component: {fileID: 2913878214046504443}
+  - component: {fileID: 4812736509182736407}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -360,7 +361,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: df6f858124488894c93dcafdf7c4b1d8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BillboardingMono
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.BillboardingMono
   IsTesting: 0
   RefTransform: {fileID: 0}
   Root: {fileID: 1880702506345647450}
@@ -407,7 +408,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 663bcd38e0fc665499241c73ac50d035, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtConnections.Runtime::_Project._root.Scripts.ArtMesh.ArtConnections.Runtime.ArtConnectionPreview
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtConnections.ArtConnectionPreview
   _asset: {fileID: 11400000, guid: edc7c37e9558d0e40819cb4b8187a0c9, type: 2}
   _character: {fileID: 3122154266823010134}
   _material: {fileID: 2100000, guid: 81d195ff89268ec40bf90f952e737f94, type: 2}
@@ -904,7 +905,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 663bcd38e0fc665499241c73ac50d035, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtConnections.Runtime::_Project._root.Scripts.ArtMesh.ArtConnections.Runtime.ArtConnectionPreview
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtConnections.ArtConnectionPreview
   _asset: {fileID: 11400000, guid: 2cf8367b160dfea4790db51490173253, type: 2}
   _character: {fileID: 3122154266823010134}
   _material: {fileID: 2100000, guid: 81d195ff89268ec40bf90f952e737f94, type: 2}
@@ -1033,6 +1034,7 @@ Transform:
   - {fileID: 6841766656809207370}
   - {fileID: 6037396428637752063}
   - {fileID: 667459107673628844}
+  - {fileID: 8147545725938892660}
   m_Father: {fileID: 1359183351993336084}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4931829519880631944
@@ -1103,7 +1105,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 568e5006012d2e94e9499204d3d3a9a2, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -1210,7 +1212,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 77fa44b35e4579742a9fd1ddff44a720, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -1422,12 +1424,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4236734487222817238}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1359183351993336084}
+  m_Father: {fileID: 4076365209614961257}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8413979404001920095
 MeshFilter:
@@ -1497,7 +1499,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 4c39a9044faf30c409b4b7a13b84fd76, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -1605,7 +1607,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 700acc81c5828e04981bd538bc8e6199, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -1816,7 +1818,7 @@ Transform:
   m_GameObject: {fileID: 4730889413511718611}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.507184, y: 4.076257, z: -0.100004725}
+  m_LocalPosition: {x: 5.788434, y: 4.195113, z: -0.10000019}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1834,7 +1836,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f0f64897e3112c4884753ee8f85d704, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtDetails.Runtime::_Project._root.Scripts.ArtMesh.ArtDetails.Runtime.ArtDetail
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtDetails.ArtDetail
   _target: {fileID: 4575590861303814681}
   _asset: {fileID: 11400000, guid: 55b5b17aa0d6b3344b636dea3bbe1634, type: 2}
   _binding:
@@ -1871,9 +1873,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4981026564114394015}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.01897477, w: 0.99982}
-  m_LocalPosition: {x: 0.41352555, y: 4.000002, z: -0.01}
-  m_LocalScale: {x: 0.8730343, y: 1, z: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0.0007830472, w: 0.9999997}
+  m_LocalPosition: {x: 0.017079413, y: 4, z: -0.01}
+  m_LocalScale: {x: 0.99475634, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2635603867945207208}
@@ -1891,7 +1893,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f0f64897e3112c4884753ee8f85d704, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtDetails.Runtime::_Project._root.Scripts.ArtMesh.ArtDetails.Runtime.ArtDetail
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtDetails.ArtDetail
   _target: {fileID: 1336221133101248425}
   _asset: {fileID: 11400000, guid: 8c4a47fd31bf3c94caa8707113f2c82d, type: 2}
   _binding:
@@ -2006,7 +2008,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 992f775375a3c594895e71b047b45ba4, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -2054,7 +2056,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 663bcd38e0fc665499241c73ac50d035, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtConnections.Runtime::_Project._root.Scripts.ArtMesh.ArtConnections.Runtime.ArtConnectionPreview
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtConnections.ArtConnectionPreview
   _asset: {fileID: 11400000, guid: a6df0f60319b9f248a431434cd17016c, type: 2}
   _character: {fileID: 4114421210443310164}
   _material: {fileID: 2100000, guid: 81d195ff89268ec40bf90f952e737f94, type: 2}
@@ -2084,7 +2086,7 @@ Transform:
   m_GameObject: {fileID: 5518945960476159819}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.1453037, y: 4.034651, z: -0.10000631}
+  m_LocalPosition: {x: -5.77414, y: 4.19347, z: -0.10000025}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2102,7 +2104,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f0f64897e3112c4884753ee8f85d704, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtDetails.Runtime::_Project._root.Scripts.ArtMesh.ArtDetails.Runtime.ArtDetail
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtDetails.ArtDetail
   _target: {fileID: 6650104182527827227}
   _asset: {fileID: 11400000, guid: d2bcb7b299c6cb54499f6f4f5635d98e, type: 2}
   _binding:
@@ -2217,7 +2219,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 914e0c88d2ce50e44926e10e08d201eb, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -2594,7 +2596,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 2fcde7243ed5b7144907619f82836e22, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -2715,8 +2717,8 @@ Transform:
   m_GameObject: {fileID: 6194504483653514527}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.406418, y: -1.5000005, z: -0.51}
-  m_LocalScale: {x: 0.92744815, y: 1, z: 1}
+  m_LocalPosition: {x: -3.1672273, y: -1.5000005, z: -0.51}
+  m_LocalScale: {x: 0.9970036, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3421120917875063182}
@@ -2738,7 +2740,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f0f64897e3112c4884753ee8f85d704, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtDetails.Runtime::_Project._root.Scripts.ArtMesh.ArtDetails.Runtime.ArtDetail
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtDetails.ArtDetail
   _target: {fileID: 30046148768246051}
   _asset: {fileID: 11400000, guid: fdf4838514e85f24b9c29bd7276e9a6d, type: 2}
   _binding:
@@ -2987,8 +2989,8 @@ Transform:
   m_GameObject: {fileID: 7029602402587493427}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.4316213, y: -1.5194395, z: -0.51}
-  m_LocalScale: {x: 0.78234434, y: 1, z: 1}
+  m_LocalPosition: {x: 3.2095659, y: -1.500801, z: -0.51}
+  m_LocalScale: {x: 0.9910109, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6806474782113077443}
@@ -3010,7 +3012,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f0f64897e3112c4884753ee8f85d704, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtDetails.Runtime::_Project._root.Scripts.ArtMesh.ArtDetails.Runtime.ArtDetail
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtDetails.ArtDetail
   _target: {fileID: 30046148768246051}
   _asset: {fileID: 11400000, guid: b3a6a8d3255105549918f8a63cfbb16e, type: 2}
   _binding:
@@ -3031,6 +3033,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3122154266823010134}
+  - component: {fileID: 4812736509182736401}
+  - component: {fileID: 4812736509182736408}
   m_Layer: 0
   m_Name: Zhmyh
   m_TagString: Untagged
@@ -3059,6 +3063,8 @@ Transform:
   - {fileID: 6795205373377302845}
   - {fileID: 7116340181271513273}
   - {fileID: 7949498524168735996}
+  - {fileID: 4812736509182736403}
+  - {fileID: 4812736509182736405}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7921735636441105835
@@ -3195,7 +3201,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f0f64897e3112c4884753ee8f85d704, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtDetails.Runtime::_Project._root.Scripts.ArtMesh.ArtDetails.Runtime.ArtDetail
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtDetails.ArtDetail
   _target: {fileID: 30046148768246051}
   _asset: {fileID: 11400000, guid: 064c5dc86ff149445ab958e3fcb4a90c, type: 2}
   _binding:
@@ -3310,7 +3316,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 837bfd08b65103a4ea5d54debec4c6fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtForms.Runtime::_Project._root.Scripts.ArtMesh.ArtForms.Runtime.ArtFormsRenderer
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtForms.ArtFormsRenderer
   _asset: {fileID: 11400000, guid: 751f0004aea94cc499578767f37e0851, type: 2}
   _material: {fileID: 2100000, guid: ba57b28d974c3354a9d042037aa55016, type: 2}
   _viewCamera: {fileID: 0}
@@ -3358,7 +3364,123 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 663bcd38e0fc665499241c73ac50d035, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ArtConnections.Runtime::_Project._root.Scripts.ArtMesh.ArtConnections.Runtime.ArtConnectionPreview
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtConnections.ArtConnectionPreview
   _asset: {fileID: 11400000, guid: 1b275fd37ee208146bb2fa4c7e0f3939, type: 2}
   _character: {fileID: 3122154266823010134}
   _material: {fileID: 2100000, guid: 81d195ff89268ec40bf90f952e737f94, type: 2}
+--- !u!1 &4812736509182736402
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4812736509182736403}
+  m_Layer: 0
+  m_Name: View bone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4812736509182736403
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4812736509182736402}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3122154266823010134}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!1 &4812736509182736404
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4812736509182736405}
+  m_Layer: 0
+  m_Name: View bone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4812736509182736405
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4812736509182736404}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3122154266823010134}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &4812736509182736406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1239161491252674021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d5f0b3c9e2a4f7b0d4c6e8f2a3b5c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtMeshViewBone
+  _bone: {fileID: 4812736509182736403}
+--- !u!114 &4812736509182736407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329980851540231146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d5f0b3c9e2a4f7b0d4c6e8f2a3b5c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtMeshViewBone
+  _bone: {fileID: 4812736509182736405}
+--- !u!114 &4812736509182736401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710045886081475294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c4e9a2b8d1f4e6a9c3b5d7e1f2a4b60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtMeshViewDriver
+--- !u!114 &4812736509182736408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7710045886081475294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4a1e7b29d3f4a64b8e15c0d7a2f6e91, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtMotion.ArtMeshPlayer
+  _idle: {fileID: 11400000, guid: e6b14c2a8f0d4e5a9c3b7d1e5a8f0421, type: 2}
+  _walk: {fileID: 11400000, guid: f2a90d5c3b7e4f18a6d4c8e1b0a39567, type: 2}
+  _slot: 0
+

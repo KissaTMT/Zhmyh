@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c2ed0642e396ea64ca5e1e5a5f553ab8, type: 3}
   m_Name: Face.authoring
-  m_EditorClassIdentifier: ArtForms.Editor::_Project._root.Scripts.ArtMesh.ArtForms.Editor.Core.ArtFormsAuthoring
+  m_EditorClassIdentifier: ArtMesh.Editor::_root.Scripts.ArtMesh.Editor.ArtForms.Core.ArtFormsAuthoring
   Target: {fileID: 11400000, guid: 568e5006012d2e94e9499204d3d3a9a2, type: 2}
   Build:
     Rays: 128
@@ -29,5 +29,3 @@ MonoBehaviour:
     height: 1
   AutoAnchor: 1
   Anchor: {x: 0.4990358, y: 0.46668464}
-  ArcForm: {fileID: 0}
-  ProfileForm: {fileID: 0}
