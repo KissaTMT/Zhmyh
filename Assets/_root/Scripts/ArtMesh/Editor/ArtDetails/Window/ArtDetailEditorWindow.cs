@@ -2,6 +2,7 @@ using _root.Scripts.ArtMesh.Runtime.ArtDetails;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Serialization;
+using _root.Scripts.ArtMesh.Authoring.ArtDetails;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Window
 {
@@ -11,6 +12,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Window
     /// </summary>
     public sealed class ArtDetailEditorWindow : EditorWindow
     {
+        private const int MENU_PRIORITY = 101;
         private const float MIN_WINDOW_WIDTH = 380f;
         private const float MIN_WINDOW_HEIGHT = 420f;
         private const float LOCK_BUTTON_WIDTH = 44f;
@@ -32,7 +34,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Window
         private string[] _titles;
         private Vector2 _scroll;
 
-        [MenuItem("Tools/ArtDetails/Editor")]
+        [MenuItem("Tools/ArtMesh/ArtDetails", false, MENU_PRIORITY)]
         public static void Open()
         {
             ArtDetailEditorWindow window = GetWindow<ArtDetailEditorWindow>("ArtDetails");
@@ -121,7 +123,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Window
             if (_context.Detail == null)
             {
                 EditorGUILayout.HelpBox(
-                    "Select an object with ArtDetail, or create one: GameObject → ArtDetails → Art Detail (with an ArtForms object selected).",
+                    "Select an object with ArtDetail, or create one: GameObject → ArtMesh → ArtDetails (with an ArtForms object selected).",
                     MessageType.Info);
                 return;
             }

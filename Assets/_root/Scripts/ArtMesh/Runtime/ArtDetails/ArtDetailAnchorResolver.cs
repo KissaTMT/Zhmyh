@@ -9,7 +9,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
     /// </summary>
     public static class ArtDetailAnchorResolver
     {
-        public static bool TryResolve(ArtFormsAsset asset, ArtFormsState state, ArtDetailBinding binding, ArtFormsRenderer renderer, out Vector3 anchor)
+        public static bool TryResolve(ArtFormsAsset asset, ArtFormsState state, ArtDetailBinding binding, ArtForm form, out Vector3 anchor)
         {
             anchor = Vector3.zero;
 
@@ -33,15 +33,15 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
             int i0 = geometry.Triangles[triangleStart];
             int i1 = geometry.Triangles[triangleStart + 1];
             int i2 = geometry.Triangles[triangleStart + 2];
-            anchor = barycentric.x * Position(asset, geometry, state, renderer, i0)
-                + barycentric.y * Position(asset, geometry, state, renderer, i1)
-                + barycentric.z * Position(asset, geometry, state, renderer, i2);
+            anchor = barycentric.x * Position(asset, geometry, state, form, i0)
+                + barycentric.y * Position(asset, geometry, state, form, i1)
+                + barycentric.z * Position(asset, geometry, state, form, i2);
             return true;
         }
 
-        private static Vector3 Position(ArtFormsAsset asset, ArtFormsGeometry geometry, ArtFormsState state, ArtFormsRenderer renderer, int index)
+        private static Vector3 Position(ArtFormsAsset asset, ArtFormsGeometry geometry, ArtFormsState state, ArtForm form, int index)
         {
-            Vector3 lattice = renderer != null ? renderer.EditorLatticeOffset(index) : Vector3.zero;
+            Vector3 lattice = form != null ? form.EditorLatticeOffset(index) : Vector3.zero;
             return ArtFormsEvaluator.FinalPos(asset, geometry, state, index, lattice);
         }
     }

@@ -5,7 +5,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
 {
     /// <summary>
     /// Цикл позы. Длительность в секундах, кривые размечены на 0…1.
-    /// ArmHang опускает руки из позы в стороны, в градусах.
+    /// ArmHang опускает руки из боковой позы вниз вдоль тела, в градусах.
     /// </summary>
     [CreateAssetMenu(menuName = "ArtMesh/Clip", fileName = "Clip")]
     public sealed class ArtMeshClip : ScriptableObject

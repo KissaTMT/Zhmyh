@@ -13,4 +13,5 @@
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Zenject-PoolMonitor-Editor.csproj" />
   <Project Path="ShaderGraphVariables.csproj" />
+  <Project Path="ArtMesh.Authoring.csproj" />
 </Solution>

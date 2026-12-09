@@ -7,6 +7,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
     /// </summary>
     public interface IArtDetailPoseSource
     {
-        public ArtDetailPose Resolve(ArtDetailAsset asset, ArtFormsRenderer target, ArtDetailPoseBlender blender);
+        public ArtDetailPose Resolve(ArtDetailAsset asset, ArtForm target, ArtDetailPoseBlender blender);
     }
 }

@@ -3,6 +3,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
     /// <summary>
     /// Канал клипа. Время кривой — доля цикла, 0…1.
     /// RootBob и HeadBob — метры в осях корня, остальные каналы — градусы.
+    /// TieSwing качает галстук в плоскости карточки. Глубина Z не меняется.
     /// </summary>
     public enum ArtMeshChannel
     {
@@ -19,6 +20,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
         LeftElbow = 10,
         RightArm = 11,
         RightElbow = 12,
-        TailSway = 13
+        TailSway = 13,
+        TieSwing = 14
     }
 }

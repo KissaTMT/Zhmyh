@@ -11,14 +11,20 @@ namespace _root.Scripts.ArtMesh.Editor.ArtMotion
         {
             DrawDefaultInspector();
             EditorGUILayout.Space();
-            EditorGUILayout.HelpBox("Play mode on the baked character. 1 plays idle, 2 plays walk. Blinks and ear flicks play on their own.", MessageType.None);
+            EditorGUILayout.HelpBox("Play mode on the baked character. With debug keys, 1 plays idle and 2 plays run. Blinks and ear flicks play on their own.", MessageType.None);
             EditorGUILayout.BeginHorizontal();
 
             if (GUILayout.Button("Idle"))
                 SetSlot(ArtMeshSlot.Idle);
 
-            if (GUILayout.Button("Walk"))
-                SetSlot(ArtMeshSlot.Walk);
+            if (GUILayout.Button("Run"))
+                SetSlot(ArtMeshSlot.Run);
+
+            if (GUILayout.Button("Jump"))
+                SetSlot(ArtMeshSlot.Jump);
+
+            if (GUILayout.Button("Dash"))
+                SetSlot(ArtMeshSlot.Dash);
 
             EditorGUILayout.EndHorizontal();
         }

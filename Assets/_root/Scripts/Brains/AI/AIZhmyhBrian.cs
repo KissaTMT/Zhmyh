@@ -33,10 +33,10 @@ public class AIZhmyhBrian : MonoBehaviour, IBrian
         _unit.SetLookDirection(CalculateLookDirection());
         _unit.SetMovementDirection(CalculateMovementDirection());
         _unit.Tick();
-        if (Time.frameCount % 120 == 0)
-        {
-            if (TryAim() && _shoot == null) _shoot = StartCoroutine(ShootRoutine());
-        }
+        // if (Time.frameCount % 120 == 0)
+        // {
+        //     if (TryAim() && _shoot == null) _shoot = StartCoroutine(ShootRoutine());
+        // }
     }
 
     private Vector3 CalculateMovementDirection()
@@ -62,12 +62,13 @@ public class AIZhmyhBrian : MonoBehaviour, IBrian
     }
     private IEnumerator ShootRoutine()
     {
-        CalculateTrajectory(out var direction, out var tension);
-        _unit.Pull(true);
-        yield return new WaitUntil(() => _unit.Bow.Tension >= tension);
-        _unit.SetShootDirection(direction);
-        _unit.Pull(false);
+        // CalculateTrajectory(out Vector3 direction, out float tension);
+        // _unit.Pull(true);
+        // yield return new WaitUntil(() => _unit.Bow.Tension >= tension);
+        // _unit.SetShootDirection(direction);
+        // _unit.Pull(false);
         _shoot = null;
+        yield break;
     }
     private bool ShootDirectionIsNotZero() => _shootDirection != Vector3.zero;
     private bool TryAim()

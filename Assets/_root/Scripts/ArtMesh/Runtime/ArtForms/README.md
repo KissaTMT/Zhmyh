@@ -10,8 +10,8 @@
 
 ## С чего начать
 
-1. **GameObject → ArtForms → Form Part.** На объекте появляются `ArtFormsRenderer` и материал шейдера `ArtForms/FlatDeform`.
-2. В окне **Tools → ArtForms → Editor**, вкладка Mesh, создай `ArtFormsAsset`.
+1. **GameObject → ArtMesh → ArtForms.** На объекте появляются `ArtFormsRenderer` и материал шейдера `ArtForms/FlatDeform`.
+2. В окне **Tools → ArtMesh → ArtForms**, вкладка Mesh, создай `ArtFormsAsset`.
 3. Назначь исходный спрайт и построй меш. Спрайт: Read/Write, Mesh Type = Full Rect, без Sprite Atlas.
 4. Кликни нужный тексель на листе. В ассет пишется его центр.
 5. На вкладке видов добавь ключи. На вкладке прокси двигай решётку или вершины обычными инструментами Unity. Z точки — её глубина.

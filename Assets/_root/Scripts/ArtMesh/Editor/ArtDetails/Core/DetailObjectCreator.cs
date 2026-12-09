@@ -3,21 +3,21 @@ using _root.Scripts.ArtMesh.Runtime.ArtDetails;
 using _root.Scripts.ArtMesh.Runtime.ArtForms;
 using UnityEditor;
 using UnityEngine;
+using _root.Scripts.ArtMesh.Authoring.ArtForms;
+using _root.Scripts.ArtMesh.Authoring.ArtDetails;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
 {
     /// <summary>Создание объектов и ассетов: деталь, материал по умолчанию, ArtDetailAsset.</summary>
     public static class DetailObjectCreator
     {
-        private const string FOLDER = "Assets/ArtDetails";
-        private const string MATERIAL_PATH = FOLDER + "/ArtDetailDefault.mat";
         private const string MASK_SHADER = "ArtDetails/MaskedUnlit";
-        private const int CREATE_MENU_PRIORITY = 10;
+        private const int CREATE_MENU_PRIORITY = 101;
 
-        /// <summary>Материал на шейдере ArtDetails/MaskedUnlit; создаётся один раз в Assets/ArtDetails.</summary>
+        /// <summary>Материал на шейдере ArtDetails/MaskedUnlit; создаётся один раз в Runtime/Materials.</summary>
         public static Material EnsureDefaultMaterial()
         {
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(MATERIAL_PATH);
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(ArtMeshAssetPaths.DETAIL_MATERIAL);
 
             if (material != null)
                 return material;
@@ -31,11 +31,9 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
                 return null;
             }
 
-            if (AssetDatabase.IsValidFolder(FOLDER) == false)
-                AssetDatabase.CreateFolder("Assets", "ArtDetails");
-
+            ArtMeshAssetPaths.EnsureFolder(ArtMeshAssetPaths.MATERIALS);
             material = new Material(shader) { name = "ArtDetailDefault", color = Color.black };
-            AssetDatabase.CreateAsset(material, MATERIAL_PATH);
+            AssetDatabase.CreateAsset(material, ArtMeshAssetPaths.DETAIL_MATERIAL);
             AssetDatabase.SaveAssets();
             return material;
         }
@@ -43,7 +41,9 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
         public static ArtDetailAsset CreateAndAssign(ArtDetail detail)
         {
             string fileName = detail.name + "_Detail";
-            string path = EditorUtility.SaveFilePanelInProject("Create ArtDetail Asset", fileName, "asset", "");
+            string directory = ArtMeshAssetPaths.DataFolder(detail, ArtMeshAssetPaths.DETAILS);
+            ArtMeshAssetPaths.EnsureFolder(directory);
+            string path = EditorUtility.SaveFilePanelInProject("Create ArtDetail Asset", fileName, "asset", "", directory);
 
             if (string.IsNullOrEmpty(path))
                 return null;
@@ -59,7 +59,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
             return asset;
         }
 
-        [MenuItem("GameObject/ArtDetails/Art Detail", false, CREATE_MENU_PRIORITY)]
+        [MenuItem("GameObject/ArtMesh/ArtDetails", false, CREATE_MENU_PRIORITY)]
         private static void CreateDetail(MenuCommand command)
         {
             GameObject contextObject = command.context as GameObject != null ? (GameObject)command.context : Selection.activeGameObject;

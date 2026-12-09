@@ -17,7 +17,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
         private static readonly Entry _scratch = new Entry();
 
         /// <summary>Возвращает число точек силуэта; массив points общий, его нужно использовать сразу.</summary>
-        public static int Get(ArtFormsRenderer target, out Vector2[] points)
+        public static int Get(ArtForm target, out Vector2[] points)
         {
             points = null;
 
@@ -28,7 +28,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
 
             if (Application.isPlaying)
             {
-                int id = target.GetInstanceID();
+                int id = target.Id;
 
                 if (_entries.TryGetValue(id, out entry) == false)
                 {

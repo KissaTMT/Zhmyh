@@ -6,6 +6,7 @@ using _root.Scripts.ArtMesh.Editor.ArtForms.Core;
 using _root.Scripts.ArtMesh.Editor.ArtForms.Proxies;
 using _root.Scripts.ArtMesh.Editor.ArtForms.Scene;
 using _root.Scripts.ArtMesh.Runtime.ArtForms;
+using _root.Scripts.ArtMesh.Authoring.ArtForms;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
 {
@@ -15,6 +16,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
     /// </summary>
     public sealed class ArtFormsEditorWindow : EditorWindow
     {
+        private const int MENU_PRIORITY = 100;
         private const float MIN_WINDOW_WIDTH = 380f;
         private const float MIN_WINDOW_HEIGHT = 420f;
         private const float LOCK_BUTTON_WIDTH = 44f;
@@ -36,7 +38,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
         private string[] _titles;
         private Vector2 _scroll;
 
-        [MenuItem("Tools/ArtForms/Editor")]
+        [MenuItem("Tools/ArtMesh/ArtForms", false, MENU_PRIORITY)]
         public static void Open()
         {
             ArtFormsEditorWindow window = GetWindow<ArtFormsEditorWindow>("ArtForms");
@@ -182,7 +184,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
             if (_context.Target == null)
             {
                 EditorGUILayout.HelpBox(
-                    "Select an object with an ArtFormsRenderer, or create one via GameObject → ArtForms → Form Part.", MessageType.Info);
+                    "Select an object with an ArtFormsRenderer, or create one via GameObject → ArtMesh → ArtForms.", MessageType.Info);
                 return;
             }
 

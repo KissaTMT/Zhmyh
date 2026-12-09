@@ -1,6 +1,7 @@
 using _root.Scripts.ArtMesh.Runtime.ArtConnections;
 using UnityEditor;
 using UnityEngine;
+using _root.Scripts.ArtMesh.Authoring.ArtConnections;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtConnections
 {
@@ -9,6 +10,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
     /// </summary>
     public sealed class ArtConnectionEditorWindow : EditorWindow
     {
+        private const int MENU_PRIORITY = 102;
         private const float HANDLE_SCALE = 0.08f;
         private const float MIN_WINDOW_WIDTH = 380f;
         private const float MIN_WINDOW_HEIGHT = 420f;
@@ -26,7 +28,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
         private string[] _titles;
         private Vector2 _scroll;
 
-        [MenuItem("Tools/ArtConnections/Editor")]
+        [MenuItem("Tools/ArtMesh/ArtConnection", false, MENU_PRIORITY)]
         public static void Open()
         {
             ArtConnectionEditorWindow window = GetWindow<ArtConnectionEditorWindow>("ArtConnections");

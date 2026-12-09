@@ -1,5 +1,4 @@
 using _root.Scripts.ArtMesh.Runtime.ArtConnections;
-using _root.Scripts.ArtMesh.Runtime.ArtForms;
 using _root.Scripts.ArtMesh.Runtime;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,14 +8,18 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
     public enum ArtMeshSlot
     {
         Idle,
-        Walk
+        Walk,
+        Jump,
+        Run,
+        Dash
     }
 
     /// <summary>
-    /// Проигрывает idle и walk на собранном персонаже.
+    /// Проигрывает idle, run, jump и dash на собранном персонаже.
     /// Поза пишется в кости на один кадр и не трогает ассеты.
     /// Глубина частей — их Z. Руки и ноги по Z ходят, корпус, голова и хвост нет.
     /// Плюс по X уводит конец конечности к -Z, это сторона от хвоста.
+    /// Соединения висят на кости тела и крутятся вместе с её pitch.
     /// Моргание и уши живут отдельно от клипа и случаются не каждый цикл.
     /// </summary>
     [DisallowMultipleComponent]
@@ -25,7 +28,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
     public sealed class ArtMeshPlayer : MonoBehaviour
     {
         public const int EXECUTION_ORDER = -15;
-        public const int GESTURE_ORDER = 30;
 
         private const int HIP_POINT = 0;
         private const int BEND_POINT = 2;
@@ -34,6 +36,9 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
         private const float TAIL_ROOT_WEIGHT = 0.15f;
         private const float LEFT_HANG_SIGN = -1f;
         private const float RIGHT_HANG_SIGN = 1f;
+        private const float ARM_SWING_SPREAD = 0.18f;
+        private const float ARM_SPREAD_LIMIT = 8f;
+        private const float BLINK_STILL = 0.0001f;
         private const float BLINK_FIRST = 0.7f;
         private const float BLINK_GAP_MIN = 2.4f;
         private const float BLINK_GAP_MAX = 5.2f;
@@ -54,6 +59,9 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
         private const float EAR_WIGGLES = 2f;
         private const float EAR_BOTH_CHANCE = 0.45f;
         private const float EAR_SINGLE_LEFT_CHANCE = 0.5f;
+        private const float TIE_POSE_EPSILON = 0.25f;
+        private const string BODY = "Body";
+        private const string HEAD = "Head";
         private const string LEFT_LEG = "Left leg";
         private const string RIGHT_LEG = "Right leg";
         private const string LEFT_ARM = "Left hand";
@@ -63,7 +71,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
         private const string FACE = "Face";
         private const string HAIR_FRONT = "Hair front";
         private const string HAIR_BACK = "Hair back";
-        private const string NECK = "Neck";
         private const string LEFT_HEAR = "Left Hear";
         private const string RIGHT_HEAR = "Right Hear";
         private const string LEFT_INSIDE = "Inside";
@@ -74,22 +81,33 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
         private const string EYELASH_PREFIX = "Eyelash";
         private const string EYEWHITE_PREFIX = "Eyewhite";
         private const string PUPIL_PREFIX = "Pupil";
+        private const string TIE = "Tie";
 
         [SerializeField] private ArtMeshClip _idle;
         [SerializeField] private ArtMeshClip _walk;
-        [Tooltip("Play mode: 1 plays idle, 2 plays walk.")]
+        [SerializeField] private ArtMeshClip _jump;
+        [SerializeField] private ArtMeshClip _run;
+        [SerializeField] private ArtMeshClip _dash;
+        [Tooltip("Number keys switch the slot. Leave off when character states drive it.")]
+        [SerializeField] private bool _debugKeys;
         [SerializeField] private ArtMeshSlot _slot = ArtMeshSlot.Idle;
 
         private ChainBinding[] _chains = new ChainBinding[0];
         private PoseBone[] _headBones = new PoseBone[0];
         private BlinkPart[] _blinkParts = new BlinkPart[0];
+        private ArtMeshViewDriver _driver;
         private Transform _jacket;
-        private ArtMeshViewBone _bodyBone;
-        private ArtMeshViewBone _headBone;
-        private Transform _bodySpace;
-        private Transform _headSpace;
+        private Transform _headPivot;
+        private Transform _tie;
+        private int _bodyBone = -1;
+        private int _headBone = -1;
         private Vector3 _rootRest;
         private Quaternion _jacketRest;
+        private Quaternion _tieBase;
+        private Quaternion _tieApplied;
+        private bool _tieHasApplied;
+        private float _bodyRoll;
+        private float _tieSwing;
         private ArtMeshSlot _appliedSlot;
         private float _time;
         private bool _driving;
@@ -103,6 +121,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
         private float _leftEar;
         private float _rightEar;
         private float _blinkAmount;
+        private bool _blinkRestored = true;
 
         public void PlayIdle()
         {
@@ -114,16 +133,24 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             _slot = ArtMeshSlot.Walk;
         }
 
-        public void ApplyGesture()
+        public void PlayRun()
         {
-            if (Application.isPlaying == false || _driving == false)
-                return;
+            _slot = ArtMeshSlot.Run;
+        }
 
-            ApplyBlink(_blinkAmount);
+        public void PlayJump()
+        {
+            _slot = ArtMeshSlot.Jump;
+        }
+
+        public void PlayDash()
+        {
+            _slot = ArtMeshSlot.Dash;
         }
 
         private void OnEnable()
         {
+            _driver = GetComponent<ArtMeshViewDriver>();
             CaptureBody();
             _chains = CollectChains();
             _headBones = CollectHead();
@@ -133,12 +160,15 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             _driving = false;
             ResetGestures();
 
-            if (Application.isPlaying)
-                EnsureGesture();
+            if (_driver != null)
+                _driver.DetailsApplied += ApplyGesture;
         }
 
         private void OnDisable()
         {
+            if (_driver != null)
+                _driver.DetailsApplied -= ApplyGesture;
+
             StopDriving();
         }
 
@@ -147,16 +177,19 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             if (Application.isPlaying == false)
                 return;
 
+            if (_debugKeys == false)
+                return;
+
             if (Input.GetKeyDown(KeyCode.Alpha1))
                 _slot = ArtMeshSlot.Idle;
 
             if (Input.GetKeyDown(KeyCode.Alpha2))
-                _slot = ArtMeshSlot.Walk;
+                _slot = ArtMeshSlot.Run;
         }
 
         private void LateUpdate()
         {
-            if (Application.isPlaying == false)
+            if (Application.isPlaying == false || _driver == null)
             {
                 StopDriving();
                 return;
@@ -177,6 +210,8 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             float blink = AdvanceBlink(Time.deltaTime);
             float ear = AdvanceEar(Time.deltaTime);
             _blinkAmount = blink;
+            _bodyRoll = clip.Evaluate(ArtMeshChannel.BodyRoll, normalized);
+            _tieSwing = clip.Evaluate(ArtMeshChannel.TieSwing, normalized);
             ApplyBody(clip, normalized);
             ApplyHead(clip, normalized, ear);
             PoseChains(clip, normalized);
@@ -186,6 +221,15 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
         {
             if (_slot == ArtMeshSlot.Walk)
                 return _walk;
+
+            if (_slot == ArtMeshSlot.Jump)
+                return _jump;
+
+            if (_slot == ArtMeshSlot.Run)
+                return _run;
+
+            if (_slot == ArtMeshSlot.Dash)
+                return _dash;
 
             return _idle;
         }
@@ -218,14 +262,17 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
         {
             _rootRest = transform.localPosition;
             _jacket = FindNamed(transform, JACKET);
-            _bodyBone = ViewBoneOf(_jacket);
-            _bodySpace = ViewSpaceOf(_jacket);
+            _tie = FindNamed(transform, TIE);
+            _tieHasApplied = false;
+            _bodyBone = BoneIndex(BODY);
+            _headBone = BoneIndex(HEAD);
             Transform face = FindNamed(transform, FACE);
-            _headBone = ViewBoneOf(face);
-            _headSpace = ViewSpaceOf(face);
 
             if (_jacket != null)
                 _jacketRest = _jacket.localRotation;
+
+            if (face != null)
+                _headPivot = face.parent;
         }
 
         private void ApplyBody(ArtMeshClip clip, float normalized)
@@ -234,21 +281,23 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             Vector3 root = _rootRest;
             root.y += bob;
             transform.localPosition = root;
+            float pitch = clip.Evaluate(ArtMeshChannel.BodyPitch, normalized);
+
+            if (_driver != null && _bodyBone >= 0)
+                _driver.SetViewAngles(_bodyBone, 0f, pitch);
 
             if (_jacket == null)
                 return;
 
-            float roll = clip.Evaluate(ArtMeshChannel.BodyRoll, normalized);
-            _jacket.localRotation = Quaternion.AngleAxis(roll, Vector3.forward) * _jacketRest;
-
-            if (_bodyBone != null)
-                _bodyBone.SetAngles(_bodySpace, 0f, clip.Evaluate(ArtMeshChannel.BodyPitch, normalized));
+            _jacket.localRotation = Quaternion.AngleAxis(_bodyRoll, Vector3.forward) * _jacketRest;
         }
 
         private void ApplyHead(ArtMeshClip clip, float normalized, float ear)
         {
-            if (_headBone != null)
-                _headBone.SetAngles(_headSpace, 0f, clip.Evaluate(ArtMeshChannel.HeadNod, normalized));
+            float pitch = clip.Evaluate(ArtMeshChannel.BodyPitch, normalized) + clip.Evaluate(ArtMeshChannel.HeadNod, normalized);
+
+            if (_driver != null && _headBone >= 0)
+                _driver.SetViewAngles(_headBone, 0f, pitch);
 
             float bob = clip.Evaluate(ArtMeshChannel.HeadBob, normalized);
 
@@ -285,15 +334,24 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             if (_jacket != null)
                 _jacket.localRotation = _jacketRest;
 
-            if (_bodyBone != null)
-                _bodyBone.SetAngles(_bodySpace, 0f, 0f);
+            RestoreTie();
 
-            if (_headBone != null)
-                _headBone.SetAngles(_headSpace, 0f, 0f);
+            if (_driver != null && _bodyBone >= 0)
+                _driver.SetViewAngles(_bodyBone, 0f, 0f);
+
+            if (_driver != null && _headBone >= 0)
+                _driver.SetViewAngles(_headBone, 0f, 0f);
         }
 
         private void RestoreHead()
         {
+            if (_headPivot != null)
+            {
+                Vector3 euler = _headPivot.localEulerAngles;
+                euler.z = 0f;
+                _headPivot.localEulerAngles = euler;
+            }
+
             for (int i = 0; i < _headBones.Length; i++)
             {
                 PoseBone bone = _headBones[i];
@@ -308,40 +366,51 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
 
         private ChainBinding[] CollectChains()
         {
-            ArtConnectionPreview[] previews = GetComponentsInChildren<ArtConnectionPreview>(true);
             List<ChainBinding> chains = new List<ChainBinding>();
-
-            for (int i = 0; i < previews.Length; i++)
-            {
-                ArtConnectionPreview preview = previews[i];
-
-                if (preview == null || preview.Asset == null || preview.Asset.Points == null)
-                    continue;
-
-                ChainBinding binding;
-
-                if (TryBind(preview.name, out binding) == false)
-                    continue;
-
-                int count = preview.Asset.Points.Count;
-
-                if (count < ArtConnectionAsset.MIN_POINTS)
-                    continue;
-
-                binding.Preview = preview;
-                binding.LocalRotations = new Quaternion[count];
-                binding.Positions = new Vector3[count];
-                binding.Rotations = new Quaternion[count];
-                binding.RestDepth = new float[count];
-                preview.Asset.CopyWorldPose(binding.Positions, binding.Rotations);
-
-                for (int point = 0; point < count; point++)
-                    binding.RestDepth[point] = binding.Positions[point].z;
-
-                chains.Add(binding);
-            }
-
+            TryAddChain(chains, LEFT_LEG);
+            TryAddChain(chains, RIGHT_LEG);
+            TryAddChain(chains, LEFT_ARM);
+            TryAddChain(chains, RIGHT_ARM);
+            TryAddChain(chains, TAIL);
             return chains.ToArray();
+        }
+
+        private void TryAddChain(List<ChainBinding> chains, string name)
+        {
+            if (_driver == null)
+                return;
+
+            int index;
+            ArtConnectionAsset asset;
+
+            if (_driver.TryChain(name, out index, out asset) == false)
+                return;
+
+            if (asset == null || asset.Points == null)
+                return;
+
+            ChainBinding binding;
+
+            if (TryBind(name, out binding) == false)
+                return;
+
+            int count = asset.Points.Count;
+
+            if (count < ArtConnectionAsset.MIN_POINTS)
+                return;
+
+            binding.Index = index;
+            binding.Asset = asset;
+            binding.LocalRotations = new Quaternion[count];
+            binding.Positions = new Vector3[count];
+            binding.Rotations = new Quaternion[count];
+            binding.RestDepth = new float[count];
+            asset.CopyWorldPose(binding.Positions, binding.Rotations);
+
+            for (int point = 0; point < count; point++)
+                binding.RestDepth[point] = binding.Positions[point].z;
+
+            chains.Add(binding);
         }
 
         private void PoseChains(ArtMeshClip clip, float normalized)
@@ -359,12 +428,12 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
 
         private void PoseLimb(ChainBinding binding, ArtMeshClip clip, float normalized)
         {
-            ArtConnectionPreview preview = binding.Preview;
+            ArtConnectionAsset asset = binding.Asset;
 
-            if (preview == null || preview.Asset == null || preview.Asset.Points == null)
+            if (_driver == null || asset == null || asset.Points == null)
                 return;
 
-            int count = preview.Asset.Points.Count;
+            int count = asset.Points.Count;
 
             if (binding.LocalRotations == null || binding.LocalRotations.Length < count || binding.Positions.Length < count)
                 return;
@@ -373,30 +442,41 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             Vector3 bendAxis = binding.Kind == ChainKind.Arm ? Vector3.down : Vector3.right;
 
             for (int i = 0; i < count; i++)
-                binding.LocalRotations[i] = preview.Asset.Points[i].Rotation;
+                binding.LocalRotations[i] = asset.Points[i].Rotation;
 
             if (count > HIP_POINT)
             {
-                Quaternion swing = Quaternion.AngleAxis(clip.Evaluate(binding.Swing, normalized), Vector3.right);
-                Quaternion drop = Quaternion.AngleAxis(clip.ArmHang * binding.HangSign, Vector3.forward);
+                float swingAngle = clip.Evaluate(binding.Swing, normalized);
+                float hang = HangAngle(binding, clip, swingAngle);
+                Quaternion swing = Quaternion.AngleAxis(swingAngle, Vector3.right);
+                Quaternion drop = Quaternion.AngleAxis(hang * binding.HangSign, Vector3.forward);
                 binding.LocalRotations[HIP_POINT] = swing * drop * binding.LocalRotations[HIP_POINT];
             }
 
             if (count > BEND_POINT)
                 binding.LocalRotations[BEND_POINT] = binding.LocalRotations[BEND_POINT] * Quaternion.AngleAxis(bend, bendAxis);
 
-            preview.Asset.CopyWorldPose(binding.LocalRotations, binding.Positions, binding.Rotations);
-            preview.SetPose(binding.Positions, binding.Rotations, count);
+            asset.CopyWorldPose(binding.LocalRotations, binding.Positions, binding.Rotations);
+            _driver.SetChainPose(binding.Index, binding.Positions, binding.Rotations, count);
+        }
+
+        private static float HangAngle(ChainBinding binding, ArtMeshClip clip, float swing)
+        {
+            if (binding.Kind != ChainKind.Arm)
+                return clip.ArmHang;
+
+            float spread = Mathf.Clamp(-swing * ARM_SWING_SPREAD, -ARM_SPREAD_LIMIT, ARM_SPREAD_LIMIT);
+            return clip.ArmHang + spread;
         }
 
         private void PoseTail(ChainBinding binding, ArtMeshClip clip, float normalized)
         {
-            ArtConnectionPreview preview = binding.Preview;
+            ArtConnectionAsset asset = binding.Asset;
 
-            if (preview == null || preview.Asset == null || preview.Asset.Points == null)
+            if (_driver == null || asset == null || asset.Points == null)
                 return;
 
-            int count = preview.Asset.Points.Count;
+            int count = asset.Points.Count;
 
             if (binding.LocalRotations == null || binding.LocalRotations.Length < count || binding.RestDepth.Length < count)
                 return;
@@ -409,10 +489,10 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
                 float weight = Mathf.Lerp(TAIL_ROOT_WEIGHT, 1f, along);
                 float shifted = Mathf.Repeat(normalized - TAIL_LAG * along, 1f);
                 float sway = clip.Evaluate(ArtMeshChannel.TailSway, shifted) * weight;
-                binding.LocalRotations[i] = preview.Asset.Points[i].Rotation * Quaternion.AngleAxis(sway, Vector3.up);
+                binding.LocalRotations[i] = asset.Points[i].Rotation * Quaternion.AngleAxis(sway, Vector3.up);
             }
 
-            preview.Asset.CopyWorldPose(binding.LocalRotations, binding.Positions, binding.Rotations);
+            asset.CopyWorldPose(binding.LocalRotations, binding.Positions, binding.Rotations);
 
             for (int i = 0; i < count; i++)
             {
@@ -421,16 +501,16 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
                 binding.Positions[i] = position;
             }
 
-            preview.SetPose(binding.Positions, binding.Rotations, count);
+            _driver.SetChainPose(binding.Index, binding.Positions, binding.Rotations, count);
         }
 
         private void RestoreChains()
         {
+            if (_driver == null)
+                return;
+
             for (int i = 0; i < _chains.Length; i++)
-            {
-                if (_chains[i].Preview != null)
-                    _chains[i].Preview.ClearPose();
-            }
+                _driver.ClearChainPose(_chains[i].Index);
         }
 
         private PoseBone[] CollectHead()
@@ -439,7 +519,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             AddHead(bones, FACE, EarSide.None);
             AddHead(bones, HAIR_FRONT, EarSide.None);
             AddHead(bones, HAIR_BACK, EarSide.None);
-            AddHead(bones, NECK, EarSide.None);
             AddHead(bones, LEFT_HEAR, EarSide.Left);
             AddHead(bones, LEFT_INSIDE, EarSide.Left);
             AddHead(bones, RIGHT_HEAR, EarSide.Right);
@@ -508,6 +587,13 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
 
         private void ApplyBlink(float amount)
         {
+            bool still = amount <= BLINK_STILL;
+
+            if (still && _blinkRestored)
+                return;
+
+            _blinkRestored = still;
+
             for (int i = 0; i < _blinkParts.Length; i++)
             {
                 BlinkPart part = _blinkParts[i];
@@ -546,6 +632,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             _earTime = 0f;
             _leftEar = 0f;
             _rightEar = 0f;
+            _blinkRestored = true;
         }
 
         private float AdvanceBlink(float delta)
@@ -657,36 +744,68 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             _rightEar = -1f;
         }
 
-        private void EnsureGesture()
+        private void ApplyGesture()
         {
-            ArtMeshPlayerGesture gesture = GetComponent<ArtMeshPlayerGesture>();
+            if (Application.isPlaying == false || _driving == false)
+                return;
 
-            if (gesture == null)
-                gesture = gameObject.AddComponent<ArtMeshPlayerGesture>();
-
-            gesture.Bind(this);
-            gesture.hideFlags = HideFlags.HideAndDontSave;
+            ApplyBlink(_blinkAmount);
+            ApplyHeadRoll();
+            ApplyTie();
         }
 
-        private static ArtMeshViewBone ViewBoneOf(Transform form)
+        private void ApplyHeadRoll()
         {
-            if (form == null)
-                return null;
+            if (_headPivot == null)
+                return;
 
-            return form.GetComponentInParent<ArtMeshViewBone>(true);
+            Camera camera = Camera.main;
+
+            if (camera == null)
+                return;
+
+            float parentYaw = 0f;
+
+            if (_headPivot.parent != null)
+                parentYaw = _headPivot.parent.eulerAngles.y;
+
+            float yaw = camera.transform.eulerAngles.y - parentYaw;
+            _headPivot.localRotation = Quaternion.Euler(0f, yaw, _bodyRoll);
         }
 
-        private static Transform ViewSpaceOf(Transform form)
+        private void ApplyTie()
         {
-            if (form == null)
-                return null;
+            if (_tie == null)
+                return;
 
-            ArtFormsRenderer renderer = form.GetComponent<ArtFormsRenderer>();
+            if (_tieHasApplied == false || Quaternion.Angle(_tie.localRotation, _tieApplied) > TIE_POSE_EPSILON)
+                _tieBase = _tie.localRotation;
 
-            if (renderer == null)
-                return null;
+            _tieApplied = Quaternion.AngleAxis(_tieSwing, Vector3.forward) * _tieBase;
+            _tie.localRotation = _tieApplied;
+            _tieHasApplied = true;
+        }
 
-            return renderer.ViewSpace;
+        private void RestoreTie()
+        {
+            if (_tie == null || _tieHasApplied == false)
+                return;
+
+            _tie.localRotation = _tieBase;
+            _tieHasApplied = false;
+        }
+
+        private int BoneIndex(string name)
+        {
+            if (_driver == null)
+                return -1;
+
+            int index;
+
+            if (_driver.TryBone(name, out index) == false)
+                return -1;
+
+            return index;
         }
 
         private void StopDriving()
@@ -694,6 +813,8 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             if (_driving == false)
                 return;
 
+            _bodyRoll = 0f;
+            _tieSwing = 0f;
             RestoreBody();
             RestoreHead();
             ApplyBlink(0f);
@@ -791,7 +912,8 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
 
         private struct ChainBinding
         {
-            public ArtConnectionPreview Preview;
+            public int Index;
+            public ArtConnectionAsset Asset;
             public Quaternion[] LocalRotations;
             public Vector3[] Positions;
             public Quaternion[] Rotations;
@@ -816,26 +938,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtMotion
             public Vector3 Position;
             public Vector3 Scale;
             public BlinkKind Kind;
-        }
-    }
-
-    /// <summary>Моргание после детали: деталь успевает вернуть частям позу ассета.</summary>
-    [DefaultExecutionOrder(ArtMeshPlayer.GESTURE_ORDER)]
-    internal sealed class ArtMeshPlayerGesture : MonoBehaviour
-    {
-        private ArtMeshPlayer _player;
-
-        public void Bind(ArtMeshPlayer player)
-        {
-            _player = player;
-        }
-
-        private void LateUpdate()
-        {
-            if (_player == null)
-                return;
-
-            _player.ApplyGesture();
         }
     }
 }

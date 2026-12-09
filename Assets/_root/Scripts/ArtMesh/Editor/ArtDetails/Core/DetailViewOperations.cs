@@ -1,6 +1,7 @@
 using _root.Scripts.ArtMesh.Runtime.ArtDetails;
 using UnityEditor;
 using UnityEngine;
+using _root.Scripts.ArtMesh.Authoring.ArtDetails;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
 {

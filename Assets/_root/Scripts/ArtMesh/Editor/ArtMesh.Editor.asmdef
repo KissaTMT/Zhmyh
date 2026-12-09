@@ -2,7 +2,8 @@
     "name": "ArtMesh.Editor",
     "rootNamespace": "_root.Scripts.ArtMesh.Editor",
     "references": [
-        "ArtMesh"
+        "ArtMesh",
+        "ArtMesh.Authoring"
     ],
     "includePlatforms": [
         "Editor"

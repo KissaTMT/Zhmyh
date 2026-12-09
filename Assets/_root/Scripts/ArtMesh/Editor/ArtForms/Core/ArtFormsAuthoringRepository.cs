@@ -7,13 +7,13 @@ using _root.Scripts.ArtMesh.Runtime.ArtForms;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
 {
-    /// <summary>Находит и создаёт ArtFormsAuthoring для ассета: файл «Имя.authoring.asset» в той же папке.</summary>
+    /// <summary>Находит и создаёт ArtFormsAuthoring: зеркало Editor для ассета в Runtime, иначе файл рядом.</summary>
     public static class ArtFormsAuthoringRepository
     {
         public static string PathFor(ArtFormsAsset asset)
         {
             string assetPath = asset != null ? AssetDatabase.GetAssetPath(asset) : null;
-            return string.IsNullOrEmpty(assetPath) ? null : Path.ChangeExtension(assetPath, ".authoring.asset");
+            return ArtMeshAssetPaths.AuthoringPath(assetPath);
         }
 
         public static ArtFormsAuthoring Find(ArtFormsAsset asset)
@@ -45,6 +45,11 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
 
             if (path == null)
                 return null;
+
+            string folder = Path.GetDirectoryName(path);
+
+            if (folder != null)
+                ArtMeshAssetPaths.EnsureFolder(folder);
 
             authoring = ScriptableObject.CreateInstance<ArtFormsAuthoring>();
             authoring.Target = asset;

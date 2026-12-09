@@ -1,0 +1,16 @@
+{
+    "name": "ArtMesh.Authoring",
+    "rootNamespace": "_root.Scripts.ArtMesh.Authoring",
+    "references": [
+        "ArtMesh"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

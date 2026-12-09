@@ -7,6 +7,7 @@ using _root.Scripts.ArtMesh.Editor.ArtForms.Core;
 using _root.Scripts.ArtMesh.Editor.ArtForms.Proxies;
 using _root.Scripts.ArtMesh.Editor.ArtForms.Scene;
 using _root.Scripts.ArtMesh.Runtime.ArtForms;
+using _root.Scripts.ArtMesh.Authoring.ArtForms;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
 {

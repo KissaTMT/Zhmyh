@@ -13,7 +13,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
         public const int MAX_POINTS = 128;    // ArtForms допускает до 128 лучей
 
         /// <summary>Записывает точки в buffer, возвращает их число (0, если силуэт получить нельзя).</summary>
-        public int Compute(ArtFormsAsset asset, ArtFormsState state, Vector2[] buffer, ArtFormsRenderer renderer)
+        public int Compute(ArtFormsAsset asset, ArtFormsState state, Vector2[] buffer, ArtForm form)
         {
             if (asset == null || asset.Mesh == null || state == null || buffer == null)
                 return 0;
@@ -33,7 +33,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
             for (int ray = 0; ray < count; ray++)
             {
                 int index = first + ray;
-                Vector3 lattice = renderer != null ? renderer.EditorLatticeOffset(index) : Vector3.zero;
+                Vector3 lattice = form != null ? form.EditorLatticeOffset(index) : Vector3.zero;
                 Vector3 position = ArtFormsEvaluator.FinalPos(asset, geometry, state, index, lattice);
                 buffer[ray] = new Vector2(position.x, position.y);
             }

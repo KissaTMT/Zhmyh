@@ -1,14 +1,13 @@
 using _root.Scripts.ArtMesh.Runtime.ArtConnections;
 using UnityEditor;
 using UnityEngine;
+using _root.Scripts.ArtMesh.Authoring.ArtConnections;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtConnections
 {
     /// <summary>Вкладка соединения: персонаж, материал, ассет, углы кольца и цвет.</summary>
     public sealed class ArtConnectionSetupTab : IArtConnectionTab
     {
-        private const string MATERIAL_PATH = "Assets/_root/Scripts/ArtMesh/ArtConnections/Runtime/Shaders/ArtConnectionDefault.mat";
-
         public string Title
         {
             get { return "Connection"; }
@@ -112,7 +111,9 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
 
         private static void CreateAsset(ArtConnectionPreview preview)
         {
-            string path = EditorUtility.SaveFilePanelInProject("Connection", "NewConnection", "asset", "Save the connection asset.");
+            string directory = ArtMeshAssetPaths.DataFolder(preview, ArtMeshAssetPaths.CONNECTIONS);
+            ArtMeshAssetPaths.EnsureFolder(directory);
+            string path = EditorUtility.SaveFilePanelInProject("Connection", "NewConnection", "asset", "Save the connection asset.", directory);
 
             if (string.IsNullOrEmpty(path))
                 return;
@@ -142,7 +143,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
 
         private static void AssignDefaultMaterial(ArtConnectionPreview preview)
         {
-            Material material = EnsureDefaultMaterial();
+            Material material = DefaultMaterial();
 
             if (material == null || preview == null)
                 return;
@@ -152,9 +153,9 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             previewObject.ApplyModifiedProperties();
         }
 
-        private static Material EnsureDefaultMaterial()
+        public static Material DefaultMaterial()
         {
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(MATERIAL_PATH);
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(ArtMeshAssetPaths.CONNECTION_MATERIAL);
 
             if (material != null)
                 return material;
@@ -164,9 +165,10 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             if (shader == null)
                 return null;
 
+            ArtMeshAssetPaths.EnsureFolder(ArtMeshAssetPaths.MATERIALS);
             material = new Material(shader);
             material.name = "ArtConnectionDefault";
-            AssetDatabase.CreateAsset(material, MATERIAL_PATH);
+            AssetDatabase.CreateAsset(material, ArtMeshAssetPaths.CONNECTION_MATERIAL);
             return material;
         }
     }

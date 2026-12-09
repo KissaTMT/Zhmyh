@@ -6,8 +6,8 @@ using _root.Scripts.ArtMesh.Runtime.ArtForms;
 namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
 {
     /// <summary>
-    /// Данные авторинга арт-меша (только редактор): спрайты, якорь и параметры построения. Лежит рядом с ArtFormsAsset
-    /// отдельным файлом «Имя.authoring.asset» и не связан с рантаймом: ни ссылок на спрайты, ни текстур в билде.
+    /// Данные авторинга арт-меша (только редактор): спрайты, якорь и параметры построения. Лежит зеркалом
+    /// в Editor/Models, файл «Имя.authoring.asset». В плеер не входит: ни ссылок на спрайты, ни текстур в билде.
     /// </summary>
     public sealed class ArtFormsAuthoring : ScriptableObject
     {

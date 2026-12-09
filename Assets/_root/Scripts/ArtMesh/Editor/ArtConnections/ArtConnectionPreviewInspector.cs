@@ -1,6 +1,7 @@
 using _root.Scripts.ArtMesh.Runtime.ArtConnections;
 using UnityEditor;
 using UnityEngine;
+using _root.Scripts.ArtMesh.Authoring.ArtConnections;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtConnections
 {

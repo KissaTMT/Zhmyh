@@ -3,22 +3,23 @@ using UnityEngine;
 
 using _root.Scripts.ArtMesh.Editor.ArtForms.Core;
 using _root.Scripts.ArtMesh.Runtime.ArtForms;
+using _root.Scripts.ArtMesh.Authoring.ArtForms;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
 {
     /// <summary>Создание ассетов и объектов: ArtFormsAsset с видом Base, материал по умолчанию, GameObject с ArtFormsRenderer.</summary>
     public static class ArtFormsAssetCreator
     {
-        private const int CREATE_PART_PRIORITY = 10;
-        private const string MATERIAL_FOLDER = "Assets/ArtMesh";
-        private const string MATERIAL_PATH = MATERIAL_FOLDER + "/ArtMeshDefault.mat";
+        private const int CREATE_PART_PRIORITY = 100;
         private const string SHADER_NAME = "ArtForms/FlatDeform";
 
         public static ArtFormsAsset CreateAndAssign(ArtFormsRenderer renderer)
         {
             string objectName = renderer.name;
             string defaultName = objectName + "_ArtForm";
-            string path = EditorUtility.SaveFilePanelInProject("Create ArtForms Asset", defaultName, "asset", "");
+            string directory = ArtMeshAssetPaths.DataFolder(renderer, ArtMeshAssetPaths.FORMS);
+            ArtMeshAssetPaths.EnsureFolder(directory);
+            string path = EditorUtility.SaveFilePanelInProject("Create ArtForms Asset", defaultName, "asset", "", directory);
 
             if (string.IsNullOrEmpty(path))
                 return null;
@@ -34,10 +35,10 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
             return asset;
         }
 
-        /// <summary>Материал на шейдере ArtForms/FlatDeform; создаётся один раз в Assets/ArtMesh.</summary>
+        /// <summary>Материал на шейдере ArtForms/FlatDeform; создаётся один раз в Runtime/Materials.</summary>
         public static Material EnsureDefaultMaterial()
         {
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(MATERIAL_PATH);
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(ArtMeshAssetPaths.FORM_MATERIAL);
 
             if (material != null)
                 return material;
@@ -50,16 +51,14 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
                 return null;
             }
 
-            if (AssetDatabase.IsValidFolder(MATERIAL_FOLDER) == false)
-                AssetDatabase.CreateFolder("Assets", "ArtMesh");
-
+            ArtMeshAssetPaths.EnsureFolder(ArtMeshAssetPaths.MATERIALS);
             material = new Material(shader) { name = "ArtMeshDefault" };
-            AssetDatabase.CreateAsset(material, MATERIAL_PATH);
+            AssetDatabase.CreateAsset(material, ArtMeshAssetPaths.FORM_MATERIAL);
             AssetDatabase.SaveAssets();
             return material;
         }
 
-        [MenuItem("GameObject/ArtForms/Form Part", false, CREATE_PART_PRIORITY)]
+        [MenuItem("GameObject/ArtMesh/ArtForms", false, CREATE_PART_PRIORITY)]
         private static void CreatePart(MenuCommand command)
         {
             GameObject part = new GameObject("ArtForms Part");

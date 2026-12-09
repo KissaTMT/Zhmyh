@@ -1,54 +1,37 @@
+using _root.Scripts.ArtMesh.Runtime.ArtMotion;
 using Components;
-using NUnit.Framework;
-using R3;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class Zhmyh : Unit
 {
-    public virtual State CurrentState => _sm.CurrentState;
-    public virtual Transform Root => _root;
-    public virtual Bow Bow => _bow;
     public Timeflow Timeflow;
-    public virtual Vector3 NotZeroMovementDirection { get; protected set; }
 
-    [SerializeField] protected float _maxHealth;
-    [SerializeField] protected float _movementSpeed;
-    [SerializeField] protected float _climbSpeed;
-    [SerializeField] protected float _dashDistance;
-    [SerializeField] protected float _dashDuration;
-    [SerializeField] protected float _jumpHeight;
-    [SerializeField] protected float _jumpDuration;
-    [SerializeField] protected AnimationCurve _dashHeightCurve;
-    [SerializeField] protected AnimationCurve _dashCurve;
-    [SerializeField] protected AnimationCurve _jumpCurve;
-    [SerializeField] private ShiftConfig[] _shiftConfigs;
-    [SerializeField] private ShiftAnimation[] _shiftAnimations;
+    private const float COYOTE_TIME = 0.15f;
+    private const float GROUND_PROBE = 0.05f;
+    private const float FALL_VELOCITY = 4f;
+    private const float AIR_SPEED_FACTOR = 0.9f;
+    private const float MOVE_EPSILON_SQR = 0.01f;
+    private const float FACING_EPSILON_SQR = 0.0001f;
+    private const float JUMP_LAND_PROGRESS = 0.2f;
 
-    [SerializeField] protected Bow _bow;
-    [SerializeField] protected Transform _rightHand;
-    [SerializeField] protected Transform _leftHand;
+    [SerializeField] private float _maxHealth;
+    [SerializeField] private float _movementSpeed;
+    [SerializeField] private float _climbSpeed;
+    [SerializeField] private float _dashDistance;
+    [SerializeField] private float _dashDuration;
+    [SerializeField] private float _jumpHeight;
+    [SerializeField] private float _jumpDuration;
+    [SerializeField] private AnimationCurve _dashCurve;
+    [SerializeField] private AnimationCurve _jumpCurve;
 
-    protected Transform _root;
-
-
-    private Shifter _shifter;
-    private ShiftAnimator _shiftAnimator;
-    private StateMachine _sm;
-
-    
+    private Transform _root;
+    private Quaternion _rootBindLocal;
+    private ArtMeshPlayer _view;
+    private StateMachine _stateMachine;
     private CharacterController _characterController;
-
-    private Vector3 _movementDirection = Vector3.zero;
-    private Vector3 _lookDirection = Vector3.zero;
-
-    private bool _isClimbing = false;
-    private bool _isAiming = false;
-    private bool _isDashing = false;
-    private bool _isJumping = false;
-    private bool _isGrounded = false;
+    private IMovementHandler _movementHandler;
+    private Gravity _gravity;
+    private IGroundChecker _groundChecker;
 
     private ZhmyhIdleState _idleState;
     private ZhmyhMovementState _movementState;
@@ -57,42 +40,21 @@ public class Zhmyh : Unit
     private ZhmyhDashState _dashState;
     private ZhmyhJumpState _jumpState;
 
-    private IMovementHandler _movementHandler;
-    private Gravity _gravity;
-    private IGroundChecker _groundChecker;
+    private Vector3 _movementDirection = Vector3.zero;
+    private Vector3 _lookDirection = Vector3.zero;
+    private bool _isClimbing = false;
+    private bool _isDashing = false;
+    private bool _isJumping = false;
+    private bool _isGrounded = false;
     private float _coyoteTime;
-    protected override void OnInit()
-    {
-        for (var i = 0; i < _shiftConfigs.Length; i++)
-        {
-            _shiftConfigs[i].Deserialize();
-        }
-        for (var i = 0; i < _shiftAnimations.Length; i++)
-        {
-            _shiftAnimations[i].Deserialize();
-        }
 
-        _root = transform.GetChild(0);
-
-        _shifter = new Shifter(_root, _shiftConfigs).SetPrimeShift();
-        _shiftAnimator = new ShiftAnimator(_shifter, _shiftAnimations);
-        _characterController = GetComponent<CharacterController>();
-
-        health = new Health(_maxHealth);
-
-        NotZeroMovementDirection = new Vector3(_shifter.CurrentDirection.x, 0, _shifter.CurrentDirection.y);
-
-
-        _movementHandler = new CCMovementHandler(_characterController);
-        _gravity = new Gravity();
-        _groundChecker = new GroundSphereOverlapChecker(LayerMask.GetMask("Default", "Ground"),transform);
-
-        SetupStateMachine();
-    }
+    public State CurrentState => _stateMachine.CurrentState;
+    public Transform Root => _root;
+    public Vector3 NotZeroMovementDirection { get; protected set; }
 
     public override void Tick()
     {
-        _isGrounded = CheckGround();
+        _isGrounded = IsOnGround();
 
         if (_isGrounded)
         {
@@ -102,84 +64,133 @@ public class Zhmyh : Unit
         else
         {
             _coyoteTime += Time.deltaTime;
-            if (_gravity.Enabled == false) _gravity.SetVelocity(4);
+
+            if (_gravity.Enabled == false)
+                _gravity.SetVelocity(FALL_VELOCITY);
+
             _gravity.Enable();
         }
-        _sm.Tick();
-        _shiftAnimator.Tick();
-        if (_gravity.Enabled) _gravity.Tick(Time.deltaTime);
+
+        _stateMachine.Tick();
+
+        if (_gravity.Enabled)
+            _gravity.Tick(Time.deltaTime);
+
         _movementHandler.Tick(Time.deltaTime);
     }
-    public virtual void SetMovementDirection(Vector3 input)
-    {
-        if (_movementDirection == input) return;
-        _movementDirection = input;
 
-        _idleState.SetDirection(_movementDirection);
+    public void SetMovementDirection(Vector3 input)
+    {
+        if (_movementDirection == input)
+            return;
+
+        _movementDirection = input;
         _movementState.SetDirection(_movementDirection);
         _climbState.SetDirection(new Vector2(_movementDirection.x, _movementDirection.z));
         _dashState.SetDirection(_movementDirection);
         _jumpState.SetDirection(_movementDirection);
 
-        _dashState.SetLookDirection(_shifter.CurrentDirection);
-
-        if (_movementDirection == Vector3.zero) return;
+        if (_movementDirection == Vector3.zero)
+            return;
 
         NotZeroMovementDirection = _movementDirection;
     }
-    public virtual void SetLookDirection(Vector3 input)
+
+    public void SetLookDirection(Vector3 input)
     {
-        if (_lookDirection == input) return;
+        if (_lookDirection == input)
+            return;
+
         _lookDirection = input;
-        _aimingState.SetLookDirection(input);
-
+        // _aimingState.SetLookDirection(input);
     }
-    public virtual void SetShootDirection(Vector3 input)
-    {
-        _aimingState.SetShootDirection(input);
-    }
-    public virtual void Dash()
-    {
-        if (CurrentState is ZhmyhDashState dashState && dashState.Progress < 1f) return;
 
-        
+    public void SetShootDirection(Vector3 input)
+    {
+        // _aimingState.SetShootDirection(input);
+    }
+
+    public void Dash()
+    {
+        if (CurrentState is ZhmyhDashState dashState && dashState.Progress < 1f)
+            return;
+
         _isDashing = true;
     }
-    public virtual void Jump()
+
+    public void Jump()
     {
-        if (_coyoteTime > 0.15f) return;
+        if (_coyoteTime > COYOTE_TIME)
+            return;
 
         _isJumping = true;
     }
-    public virtual void Climb()
+
+    public void Climb()
     {
-        if (_isClimbing) _isClimbing = false;
-        else if (_climbState.Climber.IsClimb()) _isClimbing = true;
+        if (_isClimbing)
+            _isClimbing = false;
+        else if (_climbState.Climber.IsClimb())
+            _isClimbing = true;
     }
-    public virtual void SetAim(bool isAiming)
+
+    public void SetAim(bool isAiming)
     {
-        _isAiming = isAiming;
+        // _isAiming = isAiming;
     }
-    public virtual void Pull(bool isPull)
+
+    public void Pull(bool isPull)
     {
-        if (CurrentState is ZhmyhAimingState == false) SetAim(isPull);
-        _aimingState.SetPull(isPull);
-        if (!isPull) SetAim(false);
+        // if (CurrentState is ZhmyhAimingState == false) SetAim(isPull);
+        // _aimingState.SetPull(isPull);
+        // if (isPull == false) SetAim(false);
     }
-    private bool CheckGround()
+
+    protected override void OnInit()
     {
-        return _groundChecker.Check(transform.position + Vector3.down * 0.05f, 0.05f);
+        _root = transform.GetChild(0);
+        _rootBindLocal = _root.localRotation;
+        _view = _root.GetComponent<ArtMeshPlayer>();
+        _characterController = GetComponent<CharacterController>();
+        health = new Health(_maxHealth);
+
+        Vector3 forward = _root.forward;
+        forward.y = 0f;
+        NotZeroMovementDirection = forward.sqrMagnitude > FACING_EPSILON_SQR ? forward.normalized : Vector3.forward;
+
+        _movementHandler = new CCMovementHandler(_characterController);
+        _gravity = new Gravity();
+        _groundChecker = new GroundSphereOverlapChecker(LayerMask.GetMask("Default", "Ground"), transform);
+
+        SetupStateMachine();
     }
+
+    private void LateUpdate()
+    {
+        _isDashing = false;
+        _isJumping = false;
+
+        if (_stateMachine == null)
+            return;
+
+        Face(Facing());
+    }
+
+    private bool IsOnGround()
+    {
+        return _groundChecker.Check(transform.position + Vector3.down * GROUND_PROBE, GROUND_PROBE);
+    }
+
     private void SetupStateMachine()
     {
-        _sm = new StateMachine();
+        _stateMachine = new StateMachine();
 
-        _idleState = new ZhmyhIdleState(_shifter, _shiftAnimator);
-        _movementState = new ZhmyhMovementState(transform, _shiftAnimator, _shifter, _movementSpeed);
-        _climbState = new ZhmyhClimbState(transform, _shiftAnimator, _shifter, _climbSpeed);
-        _aimingState = new ZhmyhAimingState(this, transform, _rightHand, _leftHand, _bow, _shifter);
-        _dashState = new ZhmyhDashState(transform, _dashCurve, _dashHeightCurve, _shiftAnimator,_dashDistance, _dashDuration,this, _gravity);
-        _jumpState = new ZhmyhJumpState(transform, _jumpCurve, _movementSpeed * 0.9f, _jumpHeight, _jumpDuration, _shifter, this, _gravity);
+        _idleState = new ZhmyhIdleState(_view);
+        _movementState = new ZhmyhMovementState(_view, _movementSpeed);
+        _climbState = new ZhmyhClimbState(transform, _climbSpeed);
+        _aimingState = new ZhmyhAimingState();
+        _dashState = new ZhmyhDashState(transform, _dashCurve, _dashDistance, _dashDuration, _gravity, _view);
+        _jumpState = new ZhmyhJumpState(_jumpCurve, _movementSpeed * AIR_SPEED_FACTOR, _jumpHeight, _jumpDuration, _view, _gravity);
 
         _movementHandler.Add(_idleState);
         _movementHandler.Add(_movementState);
@@ -187,51 +198,73 @@ public class Zhmyh : Unit
         _movementHandler.Add(_jumpState);
         _movementHandler.Add(_gravity);
 
-        _sm.AddTransition(_idleState, _movementState, IdleToMovement);
-        _sm.AddTransition(_movementState, _idleState, MovementToIdle);
-        _sm.AddTransition(_idleState, _jumpState, ToJump);
-        _sm.AddTransition(_movementState, _jumpState, ToJump);
-        _sm.AddAnyTransition(_climbState, ToClimb);
-        _sm.AddTransition(_jumpState, _idleState, JumpToIdle);
-        _sm.AddTransition(_jumpState, _movementState, JumpToMovement);
-        _sm.AddTransition(_jumpState, _dashState, JumpToDash);
-        _sm.AddTransition(_climbState, _idleState, ClimbToIdle);
-        _sm.AddTransition(_idleState, _aimingState, ToAim, Empty);
-        _sm.AddTransition(_movementState, _aimingState, ToAim, _movementState.Move);
-        _sm.AddTransition(_aimingState, _movementState, AimToMovement);
-        _sm.AddTransition(_aimingState, _idleState, AimToIdle);
-        _sm.AddTransition(_movementState, _dashState, MovementToDash);
-        _sm.AddTransition(_dashState, _movementState, DashToMovement);
-        _sm.AddTransition(_dashState, _idleState, DashToIdle);
+        _stateMachine.AddTransition(_idleState, _movementState, IdleToMovement);
+        _stateMachine.AddTransition(_movementState, _idleState, MovementToIdle);
+        _stateMachine.AddTransition(_idleState, _jumpState, ToJump);
+        _stateMachine.AddTransition(_movementState, _jumpState, ToJump);
+        _stateMachine.AddAnyTransition(_climbState, ToClimb);
+        _stateMachine.AddTransition(_jumpState, _idleState, JumpToIdle);
+        _stateMachine.AddTransition(_jumpState, _movementState, JumpToMovement);
+        _stateMachine.AddTransition(_jumpState, _dashState, JumpToDash);
+        _stateMachine.AddTransition(_climbState, _idleState, ClimbToIdle);
+        _stateMachine.AddTransition(_idleState, _aimingState, ToAim, Empty);
+        _stateMachine.AddTransition(_movementState, _aimingState, ToAim, _movementState.Move);
+        _stateMachine.AddTransition(_aimingState, _movementState, AimToMovement);
+        _stateMachine.AddTransition(_aimingState, _idleState, AimToIdle);
+        _stateMachine.AddTransition(_movementState, _dashState, MovementToDash);
+        _stateMachine.AddTransition(_dashState, _movementState, DashToMovement);
+        _stateMachine.AddTransition(_dashState, _idleState, DashToIdle);
 
-        _sm.SetState(_idleState);
+        _stateMachine.SetState(_idleState);
 
-        bool IdleToMovement() => _movementDirection.sqrMagnitude > 0.01f;
-        bool MovementToIdle() => !IdleToMovement();
+        bool IdleToMovement() => _movementDirection.sqrMagnitude > MOVE_EPSILON_SQR;
+        bool MovementToIdle() => IdleToMovement() == false;
         bool ToClimb() => _isClimbing == true;
-        bool ClimbToIdle() => !ToClimb();
-        bool ToAim() => _isAiming == true;
-        bool AimToIdle() => !ToAim() && MovementToIdle();
-        bool AimToMovement() => !ToAim() && IdleToMovement();
+        bool ClimbToIdle() => ToClimb() == false;
+        bool ToAim() => false;
+        bool AimToIdle() => ToAim() == false && MovementToIdle();
+        bool AimToMovement() => ToAim() == false && IdleToMovement();
         bool MovementToDash() => ToDash();
         bool DashTo() => _dashState.Progress == 1;
         bool DashToMovement() => DashTo() && IdleToMovement();
-        bool DashToIdle() => DashTo() && !IdleToMovement();
+        bool DashToIdle() => DashTo() && IdleToMovement() == false;
         bool ToJump() => _isJumping;
         bool ToDash() => IdleToMovement() && _isDashing == true;
-        bool JumpTo() => _jumpState.Progress > 0.2f && _isGrounded;
-        bool JumpToIdle() => JumpTo() && !IdleToMovement();
+        bool JumpTo() => _jumpState.Progress > JUMP_LAND_PROGRESS && _isGrounded;
+        bool JumpToIdle() => JumpTo() && IdleToMovement() == false;
         bool JumpToMovement() => JumpTo() && IdleToMovement();
         bool JumpToDash() => IdleToMovement() && ToDash();
         void Empty() { }
     }
-    private void OnDisable()
+
+    private Vector3 Facing()
     {
-        _shiftAnimator?.Dispose();
+        if (CurrentState is ZhmyhDashState dash && dash.Direction.sqrMagnitude > FACING_EPSILON_SQR)
+            return dash.Direction;
+
+        if (_movementDirection.sqrMagnitude > MOVE_EPSILON_SQR)
+            return _movementDirection;
+
+        return NotZeroMovementDirection;
     }
-    private void LateUpdate()
+
+    private void Face(Vector3 worldDirection)
     {
-        _isDashing = false;
-        _isJumping = false;
+        worldDirection.y = 0f;
+
+        if (_root == null || _root.parent == null || worldDirection.sqrMagnitude < FACING_EPSILON_SQR)
+            return;
+
+        Vector3 bindForward = _root.parent.rotation * (_rootBindLocal * Vector3.forward);
+        bindForward.y = 0f;
+
+        if (bindForward.sqrMagnitude < FACING_EPSILON_SQR)
+            bindForward = Vector3.forward;
+        else
+            bindForward.Normalize();
+
+        Quaternion facing = Quaternion.LookRotation(worldDirection.normalized, Vector3.up);
+        Quaternion bindYaw = Quaternion.LookRotation(bindForward, Vector3.up);
+        _root.rotation = facing * Quaternion.Inverse(bindYaw) * (_root.parent.rotation * _rootBindLocal);
     }
 }
