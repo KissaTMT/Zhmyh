@@ -71,6 +71,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
 
             Undo.RecordObject(asset, "Pick form palette");
             asset.PaletteUv = texel;
+            asset.MarkDataChanged();
             EditorUtility.SetDirty(asset);
             current.Use();
             GUI.changed = true;

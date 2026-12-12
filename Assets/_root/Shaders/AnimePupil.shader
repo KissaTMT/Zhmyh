@@ -25,6 +25,8 @@ Shader "Custom/URP/Pupil"
         _ShineWarpAmount ("Shine Warp", Float) = 0.03
 
         _Cutoff("Alpha Cutout", Range(0.0, 1.0)) = 0.5
+        [HDR] _EmissionColor ("Emission Color", Color) = (1, 1, 1, 1)
+        _EmissionIntensity ("Emission Intensity", Float) = 0
 
         // задаёт ArtDetailMaskBinder через MaterialPropertyBlock
         [HideInInspector] _ArtMeshFormVerts ("Form verts", Float) = 0
@@ -71,7 +73,7 @@ Shader "Custom/URP/Pupil"
             {
                 float2 uv : TEXCOORD0;
                 float4 positionHCS : SV_POSITION;
-                float3 positionWS : TEXCOORD1;
+                float3 positionOS : TEXCOORD1;
                 float3 hostLocal : TEXCOORD3;
                 nointerpolation uint host : TEXCOORD4;
                 nointerpolation uint row : TEXCOORD5;
@@ -106,6 +108,8 @@ Shader "Custom/URP/Pupil"
                 float _ShineWarpAmount;
 
                 float _Cutoff;
+                float3 _EmissionColor;
+                float _EmissionIntensity;
                 float _ArtMeshFormVerts;
                 float _MaskOn;
                 float _MaskCount;
@@ -119,8 +123,8 @@ Shader "Custom/URP/Pupil"
             StructuredBuffer<float4> _ArtMeshDeltas;
             StructuredBuffer<float2> _ArtMeshMasks;
 
-            float4x4 _PartWorldToLocal;   // мир → оси ArtMesh-детали (там же лежит силуэт)
-            float4 _MaskPoly[64];         // до 128 точек силуэта: чётная = xy, нечётная = zw
+            float4x4 _PartToForm;   // объект рендерера → оси формы (там же лежит силуэт)
+            float4 _MaskPoly[16];    // 32 точки силуэта: чётная = xy, нечётная = zw
 
             float4 CrWeights(float t)
             {
@@ -177,7 +181,7 @@ Shader "Custom/URP/Pupil"
                 OUT.hostLocal = 0;
                 OUT.host = 0;
                 OUT.row = 0;
-                OUT.positionWS = 0;
+                OUT.positionOS = IN.positionOS.xyz;
 
                 #if defined(ARTMESH_POSE)
                 uint rowId = 0;
@@ -208,7 +212,6 @@ Shader "Custom/URP/Pupil"
                 OUT.row = rowId;
                 #else
                 OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
-                OUT.positionWS = TransformObjectToWorld(IN.positionOS.xyz);
                 #endif
                 OUT.uv = TRANSFORM_TEX(IN.uv, _MainTex);
                 return OUT;
@@ -306,11 +309,12 @@ Shader "Custom/URP/Pupil"
                 #else
                 if (_MaskOn > 0.5)
                 {
-                    float3 lp = mul(_PartWorldToLocal, float4(IN.positionWS, 1)).xyz;
+                    float3 lp = mul(_PartToForm, float4(IN.positionOS, 1)).xyz;
                     clip(maskDistance(lp.xy) - _MaskInset);
                 }
                 #endif
 
+                color.rgb += _EmissionColor.rgb * _EmissionIntensity;
                 return color;
             }
 

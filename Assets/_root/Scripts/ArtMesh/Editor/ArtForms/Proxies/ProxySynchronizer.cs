@@ -138,6 +138,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Proxies
 
             if (dirty)
             {
+                asset.MarkDataChanged();
                 EditorUtility.SetDirty(asset);
                 renderer.Refresh();
             }
@@ -194,6 +195,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Proxies
         /// <summary>Фиксирует изменения данных, сделанные программно (подгонка по контуру и т.п.).</summary>
         public static void Commit(ProxySession session)
         {
+            session.Asset.MarkDataChanged();
             EditorUtility.SetDirty(session.Asset);
             Reposition(session);
         }

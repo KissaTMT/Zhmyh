@@ -59,6 +59,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Proxies
                 {
                     Undo.RecordObject(asset, "Create vertex edits");
                     view.VertexDelta = new Vector3[count];
+                    asset.MarkDataChanged();
                     EditorUtility.SetDirty(asset);
                 }
             }

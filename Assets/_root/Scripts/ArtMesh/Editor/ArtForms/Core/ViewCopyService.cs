@@ -74,6 +74,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
             }
 
             destination.EnsureViewData();
+            destination.MarkDataChanged();
             EditorUtility.SetDirty(destination);
 
             if (sameVertices == false)

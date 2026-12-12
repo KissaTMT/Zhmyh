@@ -32,6 +32,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
         private ComputeBuffer _triangleBuffer;
         private bool[] _outlined;
         private Mesh _sourceMesh;
+        private Vector4[] _preparedVertices;
         private int _outlineStamp;
         private int _triangleCount;
 
@@ -69,6 +70,66 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 
             Rebuild();
             Bind(block);
+        }
+
+        public void UploadPrepared(Vector4[] vertices, Vector4[] triangles, int triangleCount, MaterialPropertyBlock block)
+        {
+            if (vertices == null || triangles == null || vertices.Length == 0 || triangleCount <= 0)
+            {
+                _triangleCount = 0;
+                _preparedVertices = null;
+                _sourceMesh = null;
+                Bind(block);
+                return;
+            }
+
+            if (_preparedVertices == vertices && _triangleCount == triangleCount && _vertexBuffer != null)
+            {
+                Bind(block);
+                return;
+            }
+
+            _preparedVertices = vertices;
+            _sourceMesh = null;
+            _outlineStamp = int.MinValue;
+            _triangleCount = triangleCount;
+            _vertexData = vertices;
+            _triangleData = triangles;
+            Replace(ref _vertexBuffer, vertices.Length, VERTEX_STRIDE);
+            Replace(ref _triangleBuffer, triangles.Length, TRIANGLE_STRIDE);
+            _vertexBuffer.SetData(vertices);
+            _triangleBuffer.SetData(triangles);
+            Bind(block);
+        }
+
+        public void CopyBake(Vector3[] vertices, int[] triangles, bool[] outlined, out Vector4[] vertexData, out Vector4[] triangleData, out int triangleCount)
+        {
+            vertexData = System.Array.Empty<Vector4>();
+            triangleData = System.Array.Empty<Vector4>();
+            triangleCount = 0;
+
+            if (vertices == null || triangles == null || vertices.Length == 0 || triangles.Length == 0)
+                return;
+
+            _sourceMesh = null;
+            _outlined = outlined;
+            _vertices.Clear();
+            _indices.Clear();
+
+            for (int i = 0; i < vertices.Length; i++)
+                _vertices.Add(vertices[i]);
+
+            for (int i = 0; i < triangles.Length; i++)
+                _indices.Add(triangles[i]);
+
+            Rebuild();
+
+            if (_triangleCount <= 0 || _vertexData.Length == 0)
+                return;
+
+            vertexData = (Vector4[])_vertexData.Clone();
+            triangleData = (Vector4[])_triangleData.Clone();
+            triangleCount = _triangleCount;
         }
 
         public void Dispose()

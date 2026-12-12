@@ -32,8 +32,6 @@ public class Cursor : MonoBehaviour
         _cameraMain = Camera.main;
 
         InitializeCursorPosition();
-
-        _input.Pulling += SetAim;
         _isInitialized = true;
     }
 
@@ -47,6 +45,11 @@ public class Cursor : MonoBehaviour
         color.a = 0;
         _image.color = color;
         _isAim = false;
+    }
+
+    public void SetShown(bool shown)
+    {
+        SetAim(shown);
     }
 
     public void Tick()
@@ -104,12 +107,6 @@ public class Cursor : MonoBehaviour
         {
             InitializeCursorPosition();
         }
-    }
-
-    private void OnDisable()
-    {
-        if (_input != null)
-            _input.Pulling -= SetAim;
     }
 
     private void OnRectTransformDimensionsChange()

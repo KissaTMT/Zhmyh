@@ -56,7 +56,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             if (_context.Preview == null)
                 _context.SetPreview(SelectedPreview());
 
-            ArtConnectionProxy.Cleanup(_context.Preview != null ? _context.Preview.Character : null);
+            ArtConnectionProxy.Cleanup(_context.Preview != null ? _context.Preview.Space : null);
             SceneView.duringSceneGui += OnSceneGUI;
             EditorApplication.update += OnEditorUpdate;
             Undo.undoRedoPerformed += OnUndoRedo;
@@ -166,7 +166,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
 
         private void OnSceneGUI(SceneView view)
         {
-            if (_context == null || _context.Preview == null || _context.Preview.Asset == null || _context.Preview.Character == null)
+            if (_context == null || _context.Preview == null || _context.Preview.Asset == null || _context.Preview.Space == null)
                 return;
 
             _context.Preview.Rebuild();
@@ -175,19 +175,19 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             if (chain == null || chain.Count < ArtConnectionAsset.MIN_POINTS)
                 return;
 
-            Transform character = _context.Preview.Character;
+            Transform space = _context.Preview.Space;
             Handles.color = _lineColor;
 
             for (int i = 0; i < chain.Count - 1; i++)
             {
-                Vector3 from = character.TransformPoint(chain.Positions[i]);
-                Vector3 to = character.TransformPoint(chain.Positions[i + 1]);
+                Vector3 from = space.TransformPoint(chain.Positions[i]);
+                Vector3 to = space.TransformPoint(chain.Positions[i + 1]);
                 Handles.DrawLine(from, to);
             }
 
             for (int i = 0; i < chain.Count; i++)
             {
-                Vector3 world = character.TransformPoint(chain.Positions[i]);
+                Vector3 world = space.TransformPoint(chain.Positions[i]);
                 float size = HandleUtility.GetHandleSize(world) * HANDLE_SCALE;
                 Handles.color = i == _context.Point ? _selectedPointColor : _pointColor;
                 Handles.DrawWireDisc(world, Vector3.up, size);

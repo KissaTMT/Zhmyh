@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: d5aa59948207b8349884c1fb0cf7c5e1, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _USE_VERT_EDIT
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -23,6 +24,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _KeyTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTex:
         m_Texture: {fileID: 2800000, guid: 0df7d0b9ee998e34a93b64825543aa01, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -33,16 +38,21 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _ArtTriangleCount: 0
     - _Baked: 0
     - _IsOutline: 0
+    - _KeyTexH: 1
     - _Mirror: 0
     - _OutlineOn: 1
     - _OutlineWidth: 0.1
     - _Side: 1
+    - _UseKeys: 0
     - _UseLattice: 0
     - _UseVertEdit: 0
     - _VertTexW: 1
     m_Colors:
+    - _KeyIndex: {r: 0, g: 0, b: 0, a: 0}
+    - _KeyWeight: {r: 0, g: 0, b: 0, a: 0}
     - _LatDim: {r: 2, g: 2, b: 0, a: 0}
     - _LatMin: {r: 0, g: 0, b: 0, a: 0}
     - _LatSize: {r: 1, g: 1, b: 0, a: 0}

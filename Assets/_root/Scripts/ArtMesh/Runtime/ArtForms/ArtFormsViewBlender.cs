@@ -12,12 +12,11 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
     /// </summary>
     public sealed class ArtFormsViewBlender
     {
-        private const float PITCH_TOLERANCE = 0.5f;
-        private const float SAME_YAW_SPAN = 1e-4f;
-        private const float YAW_SPAN_EPSILON = 1e-5f;
-        private const float FULL_TURN = 360f;
-
         private float[] _weights = new float[0];
+        private float[] _bracketYaw = new float[8];
+        private float[] _bracketPitch = new float[8];
+        private bool[] _bracketEnabled = new bool[8];
+        private int[] _bracketMap = new int[8];
         private Vector3[] _latticeScratch;
         private ArtFormsView _singleView;
         private bool _fromSingleView;
@@ -55,13 +54,13 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             float yaw;
             float pitch;
             ArtFormsViewDirection.ToAngles(l, out yaw, out pitch);
-            yaw = Mathf.Repeat(yaw, FULL_TURN);
+            yaw = Mathf.Repeat(yaw, YawBracket.FULL_TURN);
 
             float below;
             float above;
             PitchLayers(views, pitch, out below, out above);
 
-            if (Mathf.Abs(above - below) < PITCH_TOLERANCE)
+            if (Mathf.Abs(above - below) < YawBracket.PITCH_TOLERANCE)
             {
                 ApplyLayer(views, below, yaw, 1f);
             }
@@ -130,7 +129,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 
         private void ApplyLayer(List<ArtFormsView> views, float layerPitch, float yaw, float layerWeight)
         {
-            if (TryBracket(views, layerPitch, yaw, out int previous, out int next, out float blend) == false)
+            if (TryBracketLayer(views, layerPitch, yaw, out int previous, out int next, out float blend) == false)
                 return;
 
             if (previous == next)
@@ -143,80 +142,38 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             _weights[next] += layerWeight * blend;
         }
 
-        // Два соседних вида слоя на круге yaw. blend = 0 на предыдущем виде, 1 на следующем.
-        private static bool TryBracket(List<ArtFormsView> views, float layerPitch, float yaw, out int previous, out int next, out float blend)
+        private bool TryBracketLayer(List<ArtFormsView> views, float layerPitch, float yaw, out int previous, out int next, out float blend)
         {
             previous = -1;
             next = -1;
             blend = 0f;
-            int first = -1;
-            int last = -1;
-            float previousYaw = float.NegativeInfinity;
-            float nextYaw = float.PositiveInfinity;
-            float firstYaw = float.PositiveInfinity;
-            float lastYaw = float.NegativeInfinity;
+            int count = views.Count;
 
-            for (int i = 0; i < views.Count; i++)
+            if (_bracketYaw.Length < count)
+            {
+                _bracketYaw = new float[count];
+                _bracketPitch = new float[count];
+                _bracketEnabled = new bool[count];
+                _bracketMap = new int[count];
+            }
+
+            for (int i = 0; i < count; i++)
             {
                 ArtFormsView view = views[i];
-
-                if (view.IsEnabled == false)
-                    continue;
-
-                if (Mathf.Abs(view.Pitch - layerPitch) >= PITCH_TOLERANCE)
-                    continue;
-
-                float repeatedYaw = Mathf.Repeat(view.Yaw, FULL_TURN);
-
-                if (repeatedYaw < firstYaw)
-                {
-                    firstYaw = repeatedYaw;
-                    first = i;
-                }
-
-                if (repeatedYaw > lastYaw)
-                {
-                    lastYaw = repeatedYaw;
-                    last = i;
-                }
-
-                if (repeatedYaw <= yaw && repeatedYaw > previousYaw)
-                {
-                    previousYaw = repeatedYaw;
-                    previous = i;
-                }
-
-                if (repeatedYaw > yaw && repeatedYaw < nextYaw)
-                {
-                    nextYaw = repeatedYaw;
-                    next = i;
-                }
+                _bracketYaw[i] = view.Yaw;
+                _bracketPitch[i] = view.Pitch;
+                _bracketEnabled[i] = view.IsEnabled && Mathf.Abs(view.Pitch - layerPitch) < YawBracket.PITCH_TOLERANCE;
+                _bracketMap[i] = i;
             }
 
-            if (first < 0)
+            int first;
+            int second;
+
+            if (YawBracket.TryBracket(_bracketYaw, _bracketPitch, _bracketEnabled, count, layerPitch, yaw, out first, out second, out blend) == false)
                 return false;
 
-            if (lastYaw - firstYaw < SAME_YAW_SPAN)
-            {
-                previous = first;
-                next = first;
-                return true;
-            }
-
-            if (previous < 0)
-            {
-                previous = last;
-                previousYaw = lastYaw - FULL_TURN;     // левее первого вида: предыдущий = последний по кругу
-            }
-
-            if (next < 0)
-            {
-                next = first;
-                nextYaw = firstYaw + FULL_TURN;        // правее последнего: следующий = первый по кругу
-            }
-
-            float span = nextYaw - previousYaw;
-            blend = span > YAW_SPAN_EPSILON ? Mathf.Clamp01((yaw - previousYaw) / span) : 0f;
+            previous = _bracketMap[first];
+            next = _bracketMap[second];
             return true;
         }
 
@@ -272,6 +229,17 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
                 state.KeyWeight[slot] = _weights[i];
                 state.KeyCount = slot + 1;
             }
+
+            int positive = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (_weights[i] > 0f)
+                    positive += 1;
+            }
+
+            if (positive > ArtFormsState.MAX_KEYS)
+                Debug.LogWarning("ArtForms blend dropped a key past the limit of " + ArtFormsState.MAX_KEYS + ".");
         }
 
         private static void Accumulate(ArtFormsView view, ArtFormsState state, float weight, bool writeVertices)

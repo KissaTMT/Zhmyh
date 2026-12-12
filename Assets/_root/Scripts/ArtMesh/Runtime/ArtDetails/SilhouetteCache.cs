@@ -10,8 +10,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
     /// </summary>
     public static class SilhouetteCache
     {
-        private const int MAX_CACHED_TARGETS = 256;
-
         private static readonly SilhouetteCalculator _calculator = new SilhouetteCalculator();
         private static readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
         private static readonly Entry _scratch = new Entry();
@@ -32,9 +30,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
 
                 if (_entries.TryGetValue(id, out entry) == false)
                 {
-                    if (_entries.Count > MAX_CACHED_TARGETS)
-                        _entries.Clear();
-
                     entry = new Entry();
                     _entries[id] = entry;
                 }
@@ -53,6 +48,17 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
             entry.Count = _calculator.Compute(target.Asset, target.State, entry.Points, target);
             points = entry.Points;
             return entry.Count;
+        }
+
+        public static void Release(int id)
+        {
+            _entries.Remove(id);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void Reset()
+        {
+            _entries.Clear();
         }
 
         private sealed class Entry

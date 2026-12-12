@@ -2,25 +2,27 @@ using System;
 using _root.Scripts.ArtMesh.Runtime.ArtConnections;
 using _root.Scripts.ArtMesh.Runtime.ArtDetails;
 using _root.Scripts.ArtMesh.Runtime.ArtForms;
+using _root.Scripts.ArtMesh.Runtime.ArtMotion;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace _root.Scripts.ArtMesh.Runtime
 {
     /// <summary>
     /// Точка входа сборки. Слоты читает один раз, в кадре идёт по индексам.
-    /// Пока камера, кости и viewSpace те же, формы не трогает.
+    /// Пока камера, кости и viewSpace те же и клип не меняет ракурс, формы не трогает.
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(EXECUTION_ORDER)]
     [AddComponentMenu("ArtMesh/View Driver")]
     public sealed class ArtMeshViewDriver : MonoBehaviour
     {
-        public event Action DetailsApplied;
-
         public const int EXECUTION_ORDER = -5;
 
-        private const float ANGLE_MATCH_DEGREES = 0.25f;
-        private const int SPACE_GROWTH = 2;
+        private static readonly ProfilerMarker _billboardsMarker = new ProfilerMarker("ArtMesh.TickBillboards");
+        private static readonly ProfilerMarker _formsMarker = new ProfilerMarker("ArtMesh.TickForms");
+        private static readonly ProfilerMarker _detailsMarker = new ProfilerMarker("ArtMesh.TickDetails");
+        private static readonly ProfilerMarker _chainsMarker = new ProfilerMarker("ArtMesh.TickChains");
 
         [SerializeField] private BoneSlot[] _bones = new BoneSlot[0];
         [SerializeField] private FormSlot[] _forms = new FormSlot[0];
@@ -31,14 +33,16 @@ namespace _root.Scripts.ArtMesh.Runtime
         private LiveForm[] _liveForms = new LiveForm[0];
         private ArtDetailNode[] _detailNodes = new ArtDetailNode[0];
         private ArtConnection[] _connections = new ArtConnection[0];
-        private int[] _spaceIds = new int[1];
-        private Vector3[] _spaceDirections = new Vector3[1];
-        private int _spaceCount;
+        private readonly ViewTicker _ticker = new ViewTicker();
+        private readonly ArtDirectionHold _directionHold = new ArtDirectionHold();
+        private readonly ArtMeshMotion _motion = new ArtMeshMotion();
         private Camera _camera;
-        private Vector3 _cameraPosition;
-        private Quaternion _cameraRotation;
-        private bool _hasCamera;
         private bool _bound;
+        private Hold[] _holds = new Hold[0];
+        private Vector3[] _holdLocalPositions = new Vector3[0];
+        private Quaternion[] _holdLocalRotations = new Quaternion[0];
+
+        public ArtMeshMotion Motion => _motion;
 
         public bool TryBone(string name, out int index)
         {
@@ -66,32 +70,102 @@ namespace _root.Scripts.ArtMesh.Runtime
             return false;
         }
 
-        public void SetViewAngles(int index, float yaw, float pitch)
+        public bool TryChainMount(string name, out Transform space, out ArtConnectionAsset asset)
         {
-            if (index < 0 || index >= _bones.Length)
-                return;
+            space = null;
+            asset = null;
 
-            ArtViewBone.SetAngles(_bones[index].Bone, _bones[index].ViewSpace, yaw, pitch);
+            if (TryChain(name, out int index, out asset) == false)
+                return false;
+
+            space = Mount(index);
+
+            return space != null;
         }
 
-        public void SetChainPose(int index, Vector3[] positions, Quaternion[] rotations, int count)
+        public void HoldChain(string name, Vector3[] worldPositions, Quaternion[] worldRotations, int count)
         {
-            if (index < 0 || index >= _connections.Length)
+            if (TryChain(name, out int index, out ArtConnectionAsset asset) == false || count <= 0)
                 return;
 
-            _connections[index].SetPose(positions, rotations, count);
-        }
-
-        public void ClearChainPose(int index)
-        {
-            if (index < 0 || index >= _connections.Length)
+            if (worldPositions == null || worldRotations == null || worldPositions.Length < count || worldRotations.Length < count)
                 return;
 
-            _connections[index].ClearPose();
+            if (asset.Points == null || asset.Points.Count != count)
+                return;
+
+            EnsureHolds();
+            StoreHold(index, worldPositions, worldRotations, count);
+
+            if (_bound)
+                ApplyHold(index, true);
         }
 
-#if UNITY_EDITOR
-        public void Assign(BoneSlot[] bones, FormSlot[] forms, DetailSlot[] details, ChainSlot[] chains, BillboardSlot[] billboards)
+        public void ReleaseChain(string name)
+        {
+            if (TryChain(name, out int index, out _) == false)
+                return;
+
+            EnsureHolds();
+            Hold hold = _holds[index];
+
+            if (hold.Active == false && hold.Applied == false)
+                return;
+
+            hold.Active = false;
+            _holds[index] = hold;
+
+            if (_bound == false)
+                return;
+
+            ClearHold(index);
+        }
+
+        public bool TryChainTip(string name, out Vector3 worldPosition, out Quaternion worldRotation)
+        {
+            worldPosition = Vector3.zero;
+            worldRotation = Quaternion.identity;
+
+            if (TryChain(name, out int index, out ArtConnectionAsset asset) == false)
+                return false;
+
+            if (asset == null || index < 0 || index >= _connections.Length || _connections[index] == null)
+                return false;
+
+            ArtConnectionChain chain = _connections[index].Chain;
+
+            if (chain.Count <= 0)
+                return false;
+
+            Transform space = _chains[index].Space != null ? _chains[index].Space : _chains[index].Host;
+
+            if (space == null)
+                return false;
+
+            int tip = chain.Count - 1;
+            worldPosition = space.TransformPoint(chain.Positions[tip]);
+            worldRotation = space.rotation * chain.Rotations[tip];
+            return true;
+        }
+
+        public bool TryViewSpace(out Transform viewSpace)
+        {
+            for (int i = 0; i < _bones.Length; i++)
+            {
+                Transform space = _bones[i].ViewSpace;
+
+                if (space == null)
+                    continue;
+
+                viewSpace = space;
+                return true;
+            }
+
+            viewSpace = null;
+            return false;
+        }
+
+        internal void Assign(BoneSlot[] bones, FormSlot[] forms, DetailSlot[] details, ChainSlot[] chains, BillboardSlot[] billboards)
         {
             _bones = bones ?? new BoneSlot[0];
             _forms = forms ?? new FormSlot[0];
@@ -99,7 +173,6 @@ namespace _root.Scripts.ArtMesh.Runtime
             _chains = chains ?? new ChainSlot[0];
             _billboards = billboards ?? new BillboardSlot[0];
         }
-#endif
 
         private void OnEnable()
         {
@@ -111,6 +184,7 @@ namespace _root.Scripts.ArtMesh.Runtime
 
         private void OnDisable()
         {
+            _motion.Stop();
             Release();
         }
 
@@ -124,29 +198,42 @@ namespace _root.Scripts.ArtMesh.Runtime
             if (camera == null)
                 return;
 
-            bool cameraMatches = CameraMatches(camera);
-            TickBillboards(camera);
+            _motion.ApplyPoseBones();
+            _motion.ApplyTransforms();
+            _ticker.BeginFrame();
+            bool cameraMatches = _ticker.CameraMatches(camera);
 
-            if (cameraMatches == false || BonesMatch() == false || SpacesMatch() == false)
+            using (_billboardsMarker.Auto())
+                TickBillboards(camera);
+
+            if (_motion.FormsDue || cameraMatches == false || BonesMatch() == false || SpacesMatch() == false)
             {
-                RememberCamera(camera);
-                TickForms(camera);
+                _ticker.RememberCamera(camera);
+
+                using (_formsMarker.Auto())
+                    TickForms(camera);
             }
 
-            TickDetails();
+            _motion.PushDetails();
 
-            if (DetailsApplied != null)
-                DetailsApplied();
+            using (_detailsMarker.Auto())
+                TickDetails();
 
-            TickChains();
+            _motion.PushChains();
+            ApplyHolds();
+
+            using (_chainsMarker.Auto())
+                TickChains();
+
+            _motion.Commit();
         }
 
         private void Bind()
         {
+            _motion.Stop();
             Release();
+            _ticker.Reset();
             _liveForms = new LiveForm[_forms.Length];
-            _spaceIds = new int[Mathf.Max(_forms.Length, 1)];
-            _spaceDirections = new Vector3[Mathf.Max(_forms.Length, 1)];
 
             for (int i = 0; i < _forms.Length; i++)
             {
@@ -187,16 +274,21 @@ namespace _root.Scripts.ArtMesh.Runtime
                 _connections[i] = connection;
             }
 
+            _motion.Bind(transform, _bones, _forms, _details, _detailNodes, _chains, _connections);
             _bound = true;
-            _hasCamera = false;
         }
 
         private void Release()
         {
             for (int i = 0; i < _liveForms.Length; i++)
             {
-                if (_liveForms[i].Form != null)
-                    _liveForms[i].Form.Dispose();
+                ArtForm form = _liveForms[i].Form;
+
+                if (form == null)
+                    continue;
+
+                SilhouetteCache.Release(form.Id);
+                form.Dispose();
             }
 
             for (int i = 0; i < _detailNodes.Length; i++)
@@ -214,6 +306,8 @@ namespace _root.Scripts.ArtMesh.Runtime
             _liveForms = new LiveForm[0];
             _detailNodes = new ArtDetailNode[0];
             _connections = new ArtConnection[0];
+            _motion.Release();
+            _directionHold.Reset();
             _bound = false;
         }
 
@@ -223,37 +317,49 @@ namespace _root.Scripts.ArtMesh.Runtime
 
             for (int i = 0; i < _billboards.Length; i++)
             {
-                BillboardSlot slot = _billboards[i];
-                ArtBillboard.Apply(slot.Root, cameraTransform);
+                Transform card = _billboards[i].Root;
+                ArtBillboard.Apply(card, cameraTransform);
+                ApplyCardRoll(card);
             }
+        }
+
+        private void ApplyCardRoll(Transform card)
+        {
+            if (card == null)
+                return;
+
+            float roll;
+
+            if (_motion.TryPoseRoll(card.parent, out roll) == false)
+                return;
+
+            ArtMeshPoseMath.ApplyCardRoll(card, roll);
         }
 
         private void TickForms(Camera camera)
         {
-            _spaceCount = 0;
-
             for (int i = 0; i < _liveForms.Length; i++)
             {
-                LiveForm slot = _liveForms[i];
+                ref LiveForm slot = ref _liveForms[i];
                 float boneYaw;
                 float bonePitch;
-                ArtViewBone.Read(slot.Bone, slot.ViewSpace, out boneYaw, out bonePitch);
+                _ticker.ReadBone(slot.Bone, slot.ViewSpace, out boneYaw, out bonePitch);
+                _motion.AddView(slot.Bone, ref boneYaw, ref bonePitch);
                 RememberSpace(ref slot);
                 slot.BoneYaw = boneYaw;
                 slot.BonePitch = bonePitch;
                 slot.HasBoneSample = true;
 
                 if (slot.Form == null || slot.Form.ViewSource != null)
-                {
-                    _liveForms[i] = slot;
                     continue;
-                }
 
                 Transform fallback = slot.Form.Transform;
-                Vector3 cameraDirection = DirectionFor(slot.ViewSpace, camera, fallback);
+                Transform space = slot.ViewSpace;
+                Vector3 cameraDirection = _ticker.DirectionFor(space, camera, fallback);
+                int spaceId = space != null ? space.GetInstanceID() : 0;
+                cameraDirection = _directionHold.Filter(spaceId, cameraDirection);
                 Vector3 direction = ArtViewBone.Combine(cameraDirection, boneYaw, bonePitch);
                 slot.Form.ApplyDirection(direction);
-                _liveForms[i] = slot;
             }
         }
 
@@ -275,6 +381,114 @@ namespace _root.Scripts.ArtMesh.Runtime
             }
         }
 
+        private void EnsureHolds()
+        {
+            if (_holds.Length == _chains.Length)
+                return;
+
+            _holds = new Hold[_chains.Length];
+        }
+
+        private void StoreHold(int index, Vector3[] worldPositions, Quaternion[] worldRotations, int count)
+        {
+            Hold hold = _holds[index];
+
+            if (hold.Positions == null || hold.Positions.Length < count)
+            {
+                hold.Positions = new Vector3[count];
+                hold.Rotations = new Quaternion[count];
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                hold.Positions[i] = worldPositions[i];
+                hold.Rotations[i] = worldRotations[i];
+            }
+
+            hold.Count = count;
+            hold.Active = true;
+            _holds[index] = hold;
+        }
+
+        private void ApplyHolds()
+        {
+            EnsureHolds();
+
+            int count = _holds.Length;
+
+            if (_connections.Length < count)
+                count = _connections.Length;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (_holds[i].Active)
+                {
+                    ApplyHold(i, false);
+                    continue;
+                }
+
+                if (_holds[i].Applied)
+                    ClearHold(i);
+            }
+        }
+
+        private void ApplyHold(int index, bool rebuild)
+        {
+            if (index < 0 || index >= _connections.Length || _connections[index] == null)
+                return;
+
+            Hold hold = _holds[index];
+            Transform space = Mount(index);
+
+            if (space == null || hold.Count <= 0)
+                return;
+
+            if (_holdLocalPositions.Length < hold.Count)
+            {
+                _holdLocalPositions = new Vector3[hold.Count];
+                _holdLocalRotations = new Quaternion[hold.Count];
+            }
+
+            Quaternion inverse = Quaternion.Inverse(space.rotation);
+
+            for (int i = 0; i < hold.Count; i++)
+            {
+                _holdLocalPositions[i] = space.InverseTransformPoint(hold.Positions[i]);
+                _holdLocalRotations[i] = inverse * hold.Rotations[i];
+            }
+
+            _connections[index].SetSpacePose(_holdLocalPositions, _holdLocalRotations, hold.Count);
+            hold.Applied = true;
+            _holds[index] = hold;
+
+            if (rebuild)
+                _connections[index].Rebuild();
+        }
+
+        private void ClearHold(int index)
+        {
+            if (index >= 0 && index < _connections.Length && _connections[index] != null)
+            {
+                _connections[index].ClearSpacePose();
+                _connections[index].Rebuild();
+            }
+
+            Hold hold = _holds[index];
+            hold.Applied = false;
+            _holds[index] = hold;
+        }
+
+        private Transform Mount(int index)
+        {
+            if (index < 0 || index >= _chains.Length)
+                return null;
+
+            if (_chains[index].Space != null)
+                return _chains[index].Space;
+
+            return _chains[index].Host;
+        }
+
         private ArtForm FormAt(int index)
         {
             if (index < 0 || index >= _liveForms.Length)
@@ -293,43 +507,24 @@ namespace _root.Scripts.ArtMesh.Runtime
 
         private Camera ViewCamera()
         {
-            if (_camera == null || _camera.isActiveAndEnabled == false)
-                _camera = Camera.main;
-
+            _camera = ViewCameras.Resolve(_camera);
             return _camera;
-        }
-
-        private bool CameraMatches(Camera camera)
-        {
-            if (_hasCamera == false)
-                return false;
-
-            Transform cameraTransform = camera.transform;
-            return cameraTransform.position == _cameraPosition && cameraTransform.rotation == _cameraRotation;
-        }
-
-        private void RememberCamera(Camera camera)
-        {
-            Transform cameraTransform = camera.transform;
-            _cameraPosition = cameraTransform.position;
-            _cameraRotation = cameraTransform.rotation;
-            _hasCamera = true;
         }
 
         private bool BonesMatch()
         {
             for (int i = 0; i < _liveForms.Length; i++)
             {
-                LiveForm slot = _liveForms[i];
+                ref LiveForm slot = ref _liveForms[i];
 
                 if (slot.HasBoneSample == false)
                     return false;
 
                 float yaw;
                 float pitch;
-                ArtViewBone.Read(slot.Bone, slot.ViewSpace, out yaw, out pitch);
+                _ticker.ReadBone(slot.Bone, slot.ViewSpace, out yaw, out pitch);
 
-                if (AngleMatches(yaw, slot.BoneYaw) == false || AngleMatches(pitch, slot.BonePitch) == false)
+                if (AngleMath.Matches(yaw, slot.BoneYaw) == false || AngleMath.Matches(pitch, slot.BonePitch) == false)
                     return false;
             }
 
@@ -378,41 +573,6 @@ namespace _root.Scripts.ArtMesh.Runtime
             slot.HasSpaceSample = true;
         }
 
-        private Vector3 DirectionFor(Transform viewSpace, Camera camera, Transform fallback)
-        {
-            int id = viewSpace != null ? viewSpace.GetInstanceID() : 0;
-
-            for (int i = 0; i < _spaceCount; i++)
-            {
-                if (_spaceIds[i] == id)
-                    return _spaceDirections[i];
-            }
-
-            Transform frame = viewSpace != null ? viewSpace : fallback;
-            Vector3 direction = ArtFormsViewDirection.FromCamera(camera, frame, frame);
-
-            if (_spaceCount == _spaceIds.Length)
-            {
-                int next = _spaceIds.Length * SPACE_GROWTH;
-                int[] ids = new int[next];
-                Vector3[] directions = new Vector3[next];
-
-                for (int i = 0; i < _spaceCount; i++)
-                {
-                    ids[i] = _spaceIds[i];
-                    directions[i] = _spaceDirections[i];
-                }
-
-                _spaceIds = ids;
-                _spaceDirections = directions;
-            }
-
-            _spaceIds[_spaceCount] = id;
-            _spaceDirections[_spaceCount] = direction;
-            _spaceCount += 1;
-            return direction;
-        }
-
         private static bool TryNamed(BoneSlot[] slots, string name, out int index)
         {
             index = -1;
@@ -432,15 +592,11 @@ namespace _root.Scripts.ArtMesh.Runtime
             return false;
         }
 
-        private static bool AngleMatches(float current, float previous)
-        {
-            return Mathf.Abs(Mathf.DeltaAngle(current, previous)) <= ANGLE_MATCH_DEGREES;
-        }
-
         [Serializable]
         public struct BoneSlot
         {
             public string Name;
+            public Transform Pose;
             public Transform Bone;
             public Transform ViewSpace;
         }
@@ -481,6 +637,15 @@ namespace _root.Scripts.ArtMesh.Runtime
         public struct BillboardSlot
         {
             public Transform Root;
+        }
+
+        private struct Hold
+        {
+            public Vector3[] Positions;
+            public Quaternion[] Rotations;
+            public int Count;
+            public bool Active;
+            public bool Applied;
         }
 
         private struct LiveForm

@@ -33,6 +33,15 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
         [Header("Views")]
         [FormerlySerializedAs("views")] public List<ArtFormsView> Views = new List<ArtFormsView>();
 
+        [SerializeField] [HideInInspector] private int _dataVersion;
+        [SerializeField] [HideInInspector] private int _bakedVersion;
+
+        [HideInInspector] public Texture2D BakedAtlas;
+        [HideInInspector] public Vector3[] BakedDeltas;
+        [HideInInspector] public Vector4[] BakedOutlineVertices;
+        [HideInInspector] public Vector4[] BakedOutlineTriangles;
+        [HideInInspector] public int BakedOutlineTriangleCount;
+
         private const int MIN_LATTICE_DIM = 2;
         private const int DEFAULT_LATTICE_DIM = 5;
         private const float DEFAULT_PALETTE_COORD = 0.5f;
@@ -40,6 +49,27 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
         [NonSerialized] private ArtFormsGeometry _geometry;
 
         public int VertexCount => Mesh != null ? Mesh.vertexCount : 0;
+
+        public int DataVersion => _dataVersion;
+
+        public bool HasFreshAtlas => BakedAtlas != null && _bakedVersion == _dataVersion;
+
+        public bool HasFreshOutline => BakedOutlineVertices != null && BakedOutlineTriangles != null && BakedOutlineTriangleCount > 0 && _bakedVersion == _dataVersion;
+
+        public void MarkDataChanged()
+        {
+            _dataVersion += 1;
+        }
+
+        public void StoreBake(Texture2D atlas, Vector3[] deltas, Vector4[] outlineVertices, Vector4[] outlineTriangles, int outlineTriangleCount)
+        {
+            BakedAtlas = atlas;
+            BakedDeltas = deltas;
+            BakedOutlineVertices = outlineVertices;
+            BakedOutlineTriangles = outlineTriangles;
+            BakedOutlineTriangleCount = outlineTriangleCount;
+            _bakedVersion = _dataVersion;
+        }
 
         public int LatticeCount => LatticeCols * LatticeRows;
 
@@ -104,7 +134,8 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 
         private void OnValidate()
         {
-            EnsureViewData();
+            if (EnsureViewData())
+                MarkDataChanged();
         }
     }
 }

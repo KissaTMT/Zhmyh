@@ -6,7 +6,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
 {
     /// <summary>
     /// Точка цепочки. Позиция и поворот считаются от предыдущей точки.
-    /// У первой точки это оси персонажа.
+    /// У первой точки это заданные оси.
     /// </summary>
     [Serializable]
     public sealed class ArtConnectionPoint

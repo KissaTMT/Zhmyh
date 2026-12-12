@@ -16,7 +16,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
         private static readonly int _idPalette = Shader.PropertyToID("_PaletteUv");
         private static readonly int _idScale = Shader.PropertyToID("_Scale");
         private static readonly int _idOffset = Shader.PropertyToID("_Offset");
-        private static readonly int _idVertTex = Shader.PropertyToID("_VertTex");
         private static readonly int _idVertW = Shader.PropertyToID("_VertTexW");
         private static readonly int _idUseVert = Shader.PropertyToID("_UseVertEdit");
         private static readonly int _idKeyTex = Shader.PropertyToID("_KeyTex");
@@ -25,10 +24,10 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
         private static readonly int _idKeyWeight = Shader.PropertyToID("_KeyWeight");
         private static readonly int _idUseKeys = Shader.PropertyToID("_UseKeys");
 
+        private const string VERT_EDIT_KEYWORD = "_USE_VERT_EDIT";
+
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
-        private readonly ArtFormsOutline _outline = new ArtFormsOutline();
-        private Vector4[] _vertBuf;
-        private Texture2D _vertexTex;
+        private IFormVertexEdit _vertexEdit;
         private Texture2D _keyTex;
         private Vector3 _scale;
         private Vector3 _offset;
@@ -37,6 +36,15 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
         private int _vertexStamp = int.MinValue;
         private bool _useKeys;
         private bool _ready;
+
+        public void UseVertexEdit(IFormVertexEdit vertexEdit)
+        {
+            if (_vertexEdit != null)
+                _vertexEdit.Dispose();
+
+            _vertexEdit = vertexEdit;
+            _ready = false;
+        }
 
         public void BindMaterials(MeshRenderer renderer, Mesh mesh, Material fill)
         {
@@ -63,14 +71,18 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             if (keyTexture == null)
                 useKeys = false;
 
-            int vertexCount = state.VertexDelta.Length;
+            int vertexCount = asset.VertexCount;
+            bool deltasReady = state.VertexDelta != null && state.VertexDelta.Length == vertexCount;
             bool hasEditorLattice = editorLattice != null && editorLattice.Length == vertexCount;
-            bool editorDeltas = useKeys == false && (state.HasVertexDelta || hasEditorLattice) && vertexCount > 0;
-            int vertexStamp = editorDeltas ? FillVertices(state, editorLattice, hasEditorLattice) : 0;
+            bool editorDeltas = useKeys == false && _vertexEdit != null && deltasReady && (state.HasVertexDelta || hasEditorLattice) && vertexCount > 0;
+            int vertexStamp = editorDeltas ? _vertexEdit.Stamp(state, editorLattice, hasEditorLattice) : 0;
             int keyStamp = HashKeys(state);
 
             if (Matches(asset, state, keyTexture, keyStamp, vertexStamp, useKeys))
                 return false;
+
+            if (editorDeltas)
+                EnableVertEdit(renderer.sharedMaterial);
 
             renderer.GetPropertyBlock(_block);
             _block.SetVector(_idPalette, new Vector4(asset.PaletteUv.x, asset.PaletteUv.y, 0f, 0f));
@@ -101,19 +113,14 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
                 _block.SetVector(_idKeyWeight, weights);
             }
             else if (editorDeltas)
-            {
-                _vertexTex.SetPixelData(_vertBuf, 0);
-                _vertexTex.Apply(false);
-                _block.SetTexture(_idVertTex, _vertexTex);
-                _block.SetFloat(_idVertW, vertexCount);
-            }
+                _vertexEdit.Apply(_block, vertexCount);
 
             ArtFormsGeometry geometry = asset.Geometry;
 
             if (geometry != null)
-                _outline.Upload(mesh, geometry.BasePos, geometry.Triangles, asset.VertexOutlined, _block);
+                ArtFormsOutlineCache.Bind(asset, mesh, geometry.BasePos, geometry.Triangles, asset.VertexOutlined, _block);
             else
-                _outline.Upload(mesh, null, null, null, _block);
+                ArtFormsOutlineCache.Bind(asset, mesh, null, null, null, _block);
 
             renderer.SetPropertyBlock(_block);
             _scale = state.Scale;
@@ -129,10 +136,19 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 
         public void Dispose()
         {
-            DestroySafe(_vertexTex);
-            _vertexTex = null;
-            _outline.Dispose();
+            if (_vertexEdit != null)
+                _vertexEdit.Dispose();
+
+            _vertexEdit = null;
             _ready = false;
+        }
+
+        private static void EnableVertEdit(Material material)
+        {
+            if (Application.isPlaying || material == null || material.IsKeywordEnabled(VERT_EDIT_KEYWORD))
+                return;
+
+            material.EnableKeyword(VERT_EDIT_KEYWORD);
         }
 
         private bool Matches(ArtFormsAsset asset, ArtFormsState state, Texture2D keyTexture, int keyStamp, int vertexStamp, bool useKeys)
@@ -147,36 +163,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
                 return _keyTex == keyTexture && _keyStamp == keyStamp;
 
             return _vertexStamp == vertexStamp;
-        }
-
-        private int FillVertices(ArtFormsState state, Vector3[] editorLattice, bool hasEditorLattice)
-        {
-            int vertexCount = state.VertexDelta.Length;
-
-            if (_vertexTex == null || _vertexTex.width != vertexCount)
-            {
-                DestroySafe(_vertexTex);
-                _vertexTex = new Texture2D(vertexCount, 1, TextureFormat.RGBAFloat, false, true)
-                {
-                    filterMode = FilterMode.Point,
-                    wrapMode = TextureWrapMode.Clamp,
-                    hideFlags = HideFlags.HideAndDontSave
-                };
-                _vertBuf = new Vector4[vertexCount];
-                _vertexStamp = int.MinValue;
-            }
-
-            for (int i = 0; i < vertexCount; i++)
-            {
-                Vector3 value = state.VertexDelta[i];
-
-                if (hasEditorLattice)
-                    value += editorLattice[i];
-
-                _vertBuf[i] = new Vector4(value.x, value.y, value.z, 0f);
-            }
-
-            return HashVertices(_vertBuf, vertexCount);
         }
 
         private static int HashKeys(ArtFormsState state)
@@ -199,32 +185,5 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             }
         }
 
-        private static int HashVertices(Vector4[] values, int count)
-        {
-            unchecked
-            {
-                int hash = count;
-
-                for (int i = 0; i < count; i++)
-                {
-                    hash = hash * HASH_PRIME + values[i].x.GetHashCode();
-                    hash = hash * HASH_PRIME + values[i].y.GetHashCode();
-                    hash = hash * HASH_PRIME + values[i].z.GetHashCode();
-                }
-
-                return hash;
-            }
-        }
-
-        private static void DestroySafe(UnityEngine.Object target)
-        {
-            if (target == null)
-                return;
-
-            if (Application.isPlaying)
-                UnityEngine.Object.Destroy(target);
-            else
-                UnityEngine.Object.DestroyImmediate(target);
-        }
     }
 }

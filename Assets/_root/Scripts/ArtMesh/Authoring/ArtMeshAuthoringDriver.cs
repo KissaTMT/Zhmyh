@@ -3,6 +3,7 @@ using _root.Scripts.ArtMesh.Authoring.ArtDetails;
 using _root.Scripts.ArtMesh.Authoring.ArtForms;
 using _root.Scripts.ArtMesh.Runtime;
 using _root.Scripts.ArtMesh.Runtime.ArtForms;
+using _root.Scripts.ArtMesh.Runtime.ArtMotion;
 using UnityEngine;
 
 namespace _root.Scripts.ArtMesh.Authoring
@@ -18,22 +19,14 @@ namespace _root.Scripts.ArtMesh.Authoring
     {
         public const int EXECUTION_ORDER = -5;
 
-        private const float ANGLE_MATCH_DEGREES = 0.25f;
-        private const int SPACE_GROWTH = 2;
-
         private Card[] _cards = new Card[0];
         private ArtFormsRenderer[] _forms = new ArtFormsRenderer[0];
         private ArtDetail[] _details = new ArtDetail[0];
         private ArtConnectionPreview[] _connections = new ArtConnectionPreview[0];
         private BillboardingMono[] _billboards = new BillboardingMono[0];
-        private int[] _spaceIds = new int[1];
-        private Vector3[] _spaceDirections = new Vector3[1];
-        private int _spaceCount;
+        private readonly ViewTicker _ticker = new ViewTicker();
         private int _childCount = -1;
         private Camera _camera;
-        private Vector3 _cameraPosition;
-        private Quaternion _cameraRotation;
-        private bool _hasCamera;
 
         private void OnEnable()
         {
@@ -58,29 +51,47 @@ namespace _root.Scripts.ArtMesh.Authoring
             if (camera == null)
                 return;
 
-            bool cameraMatches = Application.isPlaying && CameraMatches(camera);
+            _ticker.BeginFrame();
+            bool cameraMatches = Application.isPlaying && _ticker.CameraMatches(camera);
+            bool preview = ArtMeshMotionPreview.IsActive;
+
+            if (preview)
+            {
+                ArtMeshMotionPreview.ApplyPoseBones(transform);
+                ArtMeshMotionPreview.ApplyForms(transform, _forms);
+            }
+
             TickBillboards(camera);
 
-            if (cameraMatches == false || BonesMatch() == false || SpacesMatch() == false)
+            if (preview || cameraMatches == false || BonesMatch() == false || SpacesMatch() == false)
             {
-                RememberCamera(camera);
+                _ticker.RememberCamera(camera);
                 TickForms(camera);
             }
 
+            if (preview)
+                ArtMeshMotionPreview.PushDetails(transform, _details);
+
             TickDetails();
+
+            if (preview)
+            {
+                ArtMeshMotionPreview.ApplyParts(transform, _details);
+                ArtMeshMotionPreview.PushChains(_connections);
+            }
+
             TickConnections();
         }
 
         private void Bind()
         {
             Release();
+            _ticker.Reset();
             _forms = GetComponentsInChildren<ArtFormsRenderer>(true);
             _details = GetComponentsInChildren<ArtDetail>(true);
             _connections = GetComponentsInChildren<ArtConnectionPreview>(true);
             _billboards = GetComponentsInChildren<BillboardingMono>(true);
             _cards = new Card[_forms.Length];
-            _spaceIds = new int[Mathf.Max(_forms.Length, 1)];
-            _spaceDirections = new Vector3[Mathf.Max(_forms.Length, 1)];
 
             for (int i = 0; i < _forms.Length; i++)
             {
@@ -99,7 +110,6 @@ namespace _root.Scripts.ArtMesh.Authoring
                 _connections[i].Driven = true;
 
             _childCount = transform.childCount;
-            _hasCamera = false;
         }
 
         private void Release()
@@ -146,17 +156,27 @@ namespace _root.Scripts.ArtMesh.Authoring
                 if (billboard == null)
                     continue;
 
-                ArtBillboard.Apply(billboard.transform, cameraTransform);
+                Transform card = billboard.transform;
+                ArtBillboard.Apply(card, cameraTransform);
+                ApplyCardRoll(card);
             }
+        }
+
+        private void ApplyCardRoll(Transform card)
+        {
+            float roll;
+
+            if (ArtMeshMotionPreview.TryPoseRoll(transform, card.parent, out roll) == false)
+                return;
+
+            ArtMeshPoseMath.ApplyCardRoll(card, roll);
         }
 
         private void TickForms(Camera camera)
         {
-            _spaceCount = 0;
-
             for (int i = 0; i < _cards.Length; i++)
             {
-                Card card = _cards[i];
+                ref Card card = ref _cards[i];
 
                 if (card.Form == null)
                     continue;
@@ -165,18 +185,18 @@ namespace _root.Scripts.ArtMesh.Authoring
                 Transform viewSpace = card.Form.ViewSpace;
                 float boneYaw;
                 float bonePitch;
-                ReadBone(card, viewSpace, out boneYaw, out bonePitch);
+                Transform bone = card.Bone != null ? card.Bone.Bone : null;
+                _ticker.ReadBone(bone, viewSpace, out boneYaw, out bonePitch);
+                ArtMeshMotionPreview.AddView(transform, bone, ref boneYaw, ref bonePitch);
                 RememberSpace(ref card, viewSpace, form.Transform);
                 card.BoneYaw = boneYaw;
                 card.BonePitch = bonePitch;
                 card.HasBoneSample = true;
-                _cards[i] = card;
 
                 if (form.ViewSource != null)
                     continue;
 
-
-                Vector3 cameraDirection = DirectionFor(viewSpace, camera, form.Transform);
+                Vector3 cameraDirection = _ticker.DirectionFor(viewSpace, camera, form.Transform);
                 form.ApplyDirection(ArtViewBone.Combine(cameraDirection, boneYaw, bonePitch));
             }
         }
@@ -217,43 +237,25 @@ namespace _root.Scripts.ArtMesh.Authoring
 
         private Camera ViewCamera()
         {
-            if (_camera == null || _camera.isActiveAndEnabled == false)
-                _camera = Camera.main;
-
+            _camera = ViewCameras.Resolve(_camera);
             return _camera;
-        }
-
-        private bool CameraMatches(Camera camera)
-        {
-            if (_hasCamera == false)
-                return false;
-
-            Transform cameraTransform = camera.transform;
-            return cameraTransform.position == _cameraPosition && cameraTransform.rotation == _cameraRotation;
-        }
-
-        private void RememberCamera(Camera camera)
-        {
-            Transform cameraTransform = camera.transform;
-            _cameraPosition = cameraTransform.position;
-            _cameraRotation = cameraTransform.rotation;
-            _hasCamera = true;
         }
 
         private bool BonesMatch()
         {
             for (int i = 0; i < _cards.Length; i++)
             {
-                Card card = _cards[i];
+                ref Card card = ref _cards[i];
 
                 if (card.Form == null || card.HasBoneSample == false)
                     return false;
 
                 float yaw;
                 float pitch;
-                ReadBone(card, card.Form.ViewSpace, out yaw, out pitch);
+                Transform bone = card.Bone != null ? card.Bone.Bone : null;
+                _ticker.ReadBone(bone, card.Form.ViewSpace, out yaw, out pitch);
 
-                if (AngleMatches(yaw, card.BoneYaw) == false || AngleMatches(pitch, card.BonePitch) == false)
+                if (AngleMath.Matches(yaw, card.BoneYaw) == false || AngleMath.Matches(pitch, card.BonePitch) == false)
                     return false;
             }
 
@@ -278,64 +280,12 @@ namespace _root.Scripts.ArtMesh.Authoring
             return true;
         }
 
-        private static void ReadBone(Card card, Transform viewSpace, out float yaw, out float pitch)
-        {
-            if (card.Bone == null)
-            {
-                yaw = 0f;
-                pitch = 0f;
-                return;
-            }
-
-            card.Bone.Read(viewSpace, out yaw, out pitch);
-        }
-
         private static void RememberSpace(ref Card card, Transform viewSpace, Transform fallback)
         {
             Transform space = viewSpace != null ? viewSpace : fallback;
             card.SpacePosition = space.position;
             card.SpaceRotation = space.rotation;
             card.HasSpaceSample = true;
-        }
-
-        private Vector3 DirectionFor(Transform viewSpace, Camera camera, Transform fallback)
-        {
-            int id = viewSpace != null ? viewSpace.GetInstanceID() : 0;
-
-            for (int i = 0; i < _spaceCount; i++)
-            {
-                if (_spaceIds[i] == id)
-                    return _spaceDirections[i];
-            }
-
-            Transform frame = viewSpace != null ? viewSpace : fallback;
-            Vector3 direction = ArtFormsViewDirection.FromCamera(camera, frame, frame);
-
-            if (_spaceCount == _spaceIds.Length)
-            {
-                int next = _spaceIds.Length * SPACE_GROWTH;
-                int[] ids = new int[next];
-                Vector3[] directions = new Vector3[next];
-
-                for (int i = 0; i < _spaceCount; i++)
-                {
-                    ids[i] = _spaceIds[i];
-                    directions[i] = _spaceDirections[i];
-                }
-
-                _spaceIds = ids;
-                _spaceDirections = directions;
-            }
-
-            _spaceIds[_spaceCount] = id;
-            _spaceDirections[_spaceCount] = direction;
-            _spaceCount += 1;
-            return direction;
-        }
-
-        private static bool AngleMatches(float current, float previous)
-        {
-            return Mathf.Abs(Mathf.DeltaAngle(current, previous)) <= ANGLE_MATCH_DEGREES;
         }
 
         private struct Card

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3355838337003294219}
   - component: {fileID: 5390751634335189511}
   - component: {fileID: 6190969563539985441}
+  - component: {fileID: 7344556677889900112}
   m_Layer: 0
   m_Name: Zhmyh
   m_TagString: Untagged
@@ -48,7 +49,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _maxHealth: 10
   _movementSpeed: 5
-  _climbSpeed: 5
+  _climbSpeed: 2.5
   _dashDistance: 4
   _dashDuration: 0.4
   _jumpHeight: 5.25
@@ -119,13 +120,31 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 0.8
-  m_Radius: 0.2
+  m_Height: 1
+  m_Radius: 0.3
   m_SlopeLimit: 60
   m_StepOffset: 0.2
   m_SkinWidth: 0.0001
   m_MinMoveDistance: 0
-  m_Center: {x: 0, y: 0.4, z: 0}
+  m_Center: {x: 0, y: 0.5, z: 0}
+--- !u!114 &7344556677889900112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4771331841776109521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1b7e4a09f2d4c6e8a1b3d5f7e9c0a12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackCarry
+  _seatPosition: {x: 0, y: -10, z: 6}
+  _seatEuler: {x: 0, y: 0, z: -45}
+  _handsPosition: {x: 0, y: 0, z: -4}
+  _handsEuler: {x: 0, y: 180, z: 0}
+  _worldScale: 0.12
+  _takeRadius: 1.5
 --- !u!1001 &6402183746501928374
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -142,21 +161,25 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4484060539861719664, guid: b398e149b14fdf34588792f4505f7905, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5562208222508242640, guid: b398e149b14fdf34588792f4505f7905, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6119231872470816178, guid: b398e149b14fdf34588792f4505f7905, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.75
+      value: 0.04
       objectReference: {fileID: 0}
     - target: {fileID: 6119231872470816178, guid: b398e149b14fdf34588792f4505f7905, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.75
+      value: 0.04
       objectReference: {fileID: 0}
     - target: {fileID: 6119231872470816178, guid: b398e149b14fdf34588792f4505f7905, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.75
+      value: 0.04
       objectReference: {fileID: 0}
     - target: {fileID: 6119231872470816178, guid: b398e149b14fdf34588792f4505f7905, type: 3}
       propertyPath: m_LocalPosition.x
@@ -200,7 +223,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6119231872470816178, guid: b398e149b14fdf34588792f4505f7905, type: 3}
       propertyPath: m_ConstrainProportionsScale
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7037123429864989241, guid: b398e149b14fdf34588792f4505f7905, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
@@ -245,5 +268,11 @@ MonoBehaviour:
   _jump: {fileID: 11400000, guid: c7e1a4d28b6f4e0a9d3c5b7e1f8a2460, type: 2}
   _run: {fileID: 11400000, guid: b4e8c1a07d2f4c6e9a3b5d7f1e0c8642, type: 2}
   _dash: {fileID: 11400000, guid: d5c8a1f47e2b4c9a8f6d3e1b0a7c4592, type: 2}
+  _blink: {fileID: 11400000, guid: a7c3e91b4d2f48a0b6e15c8d0f3a2741, type: 2}
+  _ear: {fileID: 11400000, guid: b8d4f02c5e3a49b1c7f26d9e1a4b3852, type: 2}
+  _stretch: {fileID: 11400000, guid: c3e8a1f47b2d4e9a8c6d5e1b0a7f3841, type: 2}
+  _aim: {fileID: 11400000, guid: e9a1c4d27b6f4e0a9d3c5b7e1f8a2461, type: 2}
+  _climbIdle: {fileID: 11400000, guid: 6b4e9c1a2d8f4e7b9c0a1d3e5f708192, type: 2}
+  _climbMove: {fileID: 11400000, guid: 7c5f0d2b3e9a4f8c0d1b2e4f6a819203, type: 2}
+  _blendDuration: 0.15
   _debugKeys: 0
-  _slot: 0

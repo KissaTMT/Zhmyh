@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
 {
-    /// <summary>Готовая цепочка в осях персонажа. Буфер переиспользуется, лишние ячейки не читаются.</summary>
+    /// <summary>Готовая цепочка в заданных осях. Буфер переиспользуется, лишние ячейки не читаются.</summary>
     public sealed class ArtConnectionChain
     {
         public Vector3[] Positions = new Vector3[0];

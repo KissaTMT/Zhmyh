@@ -12,6 +12,7 @@
   <Project Path="UberWaterPlannerReflection.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Zenject-PoolMonitor-Editor.csproj" />
-  <Project Path="ShaderGraphVariables.csproj" />
+  <Project Path="ArtMesh.Tests.csproj" />
   <Project Path="ArtMesh.Authoring.csproj" />
+  <Project Path="ShaderGraphVariables.csproj" />
 </Solution>

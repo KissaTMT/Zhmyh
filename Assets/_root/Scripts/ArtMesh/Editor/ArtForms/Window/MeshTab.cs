@@ -44,7 +44,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
             }
 
             if (renderer.Material == null)
-                EditorGUILayout.HelpBox("Assign a material that uses the ArtForms/FlatDeform shader.", MessageType.Warning);
+                EditorGUILayout.HelpBox("Assign a material that uses the ArtFormsLit shader.", MessageType.Warning);
             else
                 ArtFormsPaletteField.Draw(renderer);
 
@@ -106,6 +106,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
                 if (assetObject.ApplyModifiedProperties())
                 {
                     asset.EnsureViewData();
+                    asset.MarkDataChanged();
                     EditorUtility.SetDirty(asset);
                     context.RepositionProxies();
                     renderer.Refresh();

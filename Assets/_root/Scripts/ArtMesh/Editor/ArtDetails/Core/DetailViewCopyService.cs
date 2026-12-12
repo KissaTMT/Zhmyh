@@ -23,21 +23,37 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
             source.EnsureData();
             destination.EnsureData();
             bool sameGrid = SameGrid(source, destination);
+            ArtDetailAuthoring sourceAuthoring = ArtDetailAuthoringRepository.GetOrCreate(source);
+            ArtDetailAuthoring destinationAuthoring = ArtDetailAuthoringRepository.GetOrCreate(destination);
+
+            if (sourceAuthoring != null)
+                sourceAuthoring.MatchAsset(source);
+
             Undo.RecordObject(destination, "Copy detail views");
 
             for (int i = 0; i < source.Views.Count; i++)
             {
-                ArtDetailView copy = CopyView(source.Views[i], mirrorX, sameGrid);
+                ArtDetailView copy = CopyView(source.Views[i], mirrorX);
                 int existing = Find(destination, copy.Yaw, copy.Pitch);
+                int destIndex = existing;
 
                 if (existing >= 0)
                     destination.Views[existing] = copy;
                 else
+                {
+                    destIndex = destination.Views.Count;
                     destination.Views.Add(copy);
+                }
+
+                if (sameGrid)
+                    CopyDeltas(sourceAuthoring, i, destinationAuthoring, destIndex, mirrorX);
             }
 
             destination.EnsureData();
             EditorUtility.SetDirty(destination);
+
+            if (destinationAuthoring != null)
+                EditorUtility.SetDirty(destinationAuthoring);
 
             if (sameGrid || HasGrid(source) == false)
                 return null;
@@ -88,7 +104,49 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
             return true;
         }
 
-        private static ArtDetailView CopyView(ArtDetailView view, bool mirrorX, bool sameGrid)
+        private static void CopyDeltas(ArtDetailAuthoring source, int sourceIndex, ArtDetailAuthoring destination, int destIndex, bool mirrorX)
+        {
+            if (source == null || destination == null || source.ViewDeltas == null || sourceIndex < 0 || sourceIndex >= source.ViewDeltas.Count)
+                return;
+
+            if (destination.ViewDeltas == null)
+                destination.ViewDeltas = new List<ArtDetailViewAuthoring>();
+
+            ArtDetailViewAuthoring from = source.ViewDeltas[sourceIndex];
+
+            if (from == null || from.PartDeltas == null)
+                return;
+
+            while (destination.ViewDeltas.Count <= destIndex)
+                destination.ViewDeltas.Add(new ArtDetailViewAuthoring());
+
+            ArtDetailViewAuthoring copy = new ArtDetailViewAuthoring();
+
+            for (int i = 0; i < from.PartDeltas.Count; i++)
+            {
+                ArtDetailPartDelta partDelta = from.PartDeltas[i];
+                Vector3[] vertices = partDelta.Vertices != null ? (Vector3[])partDelta.Vertices.Clone() : null;
+                Vector3[] lattice = partDelta.Lattice != null ? (Vector3[])partDelta.Lattice.Clone() : null;
+
+                if (mirrorX && vertices != null)
+                {
+                    for (int vertex = 0; vertex < vertices.Length; vertex++)
+                        vertices[vertex] = new Vector3(-vertices[vertex].x, vertices[vertex].y, vertices[vertex].z);
+                }
+
+                if (mirrorX && lattice != null)
+                {
+                    for (int node = 0; node < lattice.Length; node++)
+                        lattice[node] = new Vector3(-lattice[node].x, lattice[node].y, lattice[node].z);
+                }
+
+                copy.PartDeltas.Add(new ArtDetailPartDelta { Vertices = vertices, Lattice = lattice });
+            }
+
+            destination.ViewDeltas[destIndex] = copy;
+        }
+
+        private static ArtDetailView CopyView(ArtDetailView view, bool mirrorX)
         {
             float yaw = view.Yaw;
 
@@ -114,33 +172,6 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
                 Euler = euler,
                 Scale = view.Scale
             };
-
-            if (sameGrid == false || view.PartDeltas == null)
-                return copy;
-
-            copy.PartDeltas = new List<ArtDetailPartDelta>(view.PartDeltas.Count);
-
-            for (int i = 0; i < view.PartDeltas.Count; i++)
-            {
-                ArtDetailPartDelta partDelta = view.PartDeltas[i];
-                Vector3[] source = partDelta.Vertices;
-                Vector3[] vertices = source != null ? (Vector3[])source.Clone() : null;
-                Vector3[] lattice = partDelta.Lattice != null ? (Vector3[])partDelta.Lattice.Clone() : null;
-
-                if (mirrorX && vertices != null)
-                {
-                    for (int vertex = 0; vertex < vertices.Length; vertex++)
-                        vertices[vertex] = new Vector3(-vertices[vertex].x, vertices[vertex].y, vertices[vertex].z);
-                }
-
-                if (mirrorX && lattice != null)
-                {
-                    for (int node = 0; node < lattice.Length; node++)
-                        lattice[node] = new Vector3(-lattice[node].x, lattice[node].y, lattice[node].z);
-                }
-
-                copy.PartDeltas.Add(new ArtDetailPartDelta { Vertices = vertices, Lattice = lattice });
-            }
 
             return copy;
         }

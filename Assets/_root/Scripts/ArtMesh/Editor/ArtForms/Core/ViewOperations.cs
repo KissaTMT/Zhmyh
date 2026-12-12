@@ -101,6 +101,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
         private static void End(ArtFormsAsset asset)
         {
             asset.EnsureViewData();
+            asset.MarkDataChanged();
             EditorUtility.SetDirty(asset);
         }
     }

@@ -161,6 +161,16 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Hang"",
+                    ""type"": ""Button"",
+                    ""id"": ""a7c3e1b2-4d5f-4a6b-8c9d-0e1f2a3b4c5d"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -169,7 +179,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""id"": ""d3cecdbd-b08a-43d8-b7ff-0b7ad162c0eb"",
                     ""path"": ""<Gamepad>/leftStick"",
                     ""interactions"": """",
-                    ""processors"": ""StickDeadzone(min=0.225)"",
+                    ""processors"": ""StickDeadzone(min=0.2)"",
                     ""groups"": ""Gamepad"",
                     ""action"": ""Move"",
                     ""isComposite"": false,
@@ -361,6 +371,28 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""action"": ""Dash"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b8d4f2c3-5e60-4b7c-9d0e-1f2a3b4c5d6e"",
+                    ""path"": ""<Keyboard>/f"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard"",
+                    ""action"": ""Hang"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c9e503d4-6f71-4c8d-ae1f-2a3b4c5d6e7f"",
+                    ""path"": ""<Gamepad>/buttonNorth"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""Hang"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -404,6 +436,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         m_Gameplay_Pulling = m_Gameplay.FindAction("Pulling", throwIfNotFound: true);
         m_Gameplay_CameraReset = m_Gameplay.FindAction("CameraReset", throwIfNotFound: true);
         m_Gameplay_Interact = m_Gameplay.FindAction("Interact", throwIfNotFound: true);
+        m_Gameplay_Hang = m_Gameplay.FindAction("Hang", throwIfNotFound: true);
     }
 
     ~@InputActions()
@@ -491,6 +524,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Gameplay_Pulling;
     private readonly InputAction m_Gameplay_CameraReset;
     private readonly InputAction m_Gameplay_Interact;
+    private readonly InputAction m_Gameplay_Hang;
     /// <summary>
     /// Provides access to input actions defined in input action map "Gameplay".
     /// </summary>
@@ -530,6 +564,10 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Gameplay/Interact".
         /// </summary>
         public InputAction @Interact => m_Wrapper.m_Gameplay_Interact;
+        /// <summary>
+        /// Provides access to the underlying input action "Gameplay/Hang".
+        /// </summary>
+        public InputAction @Hang => m_Wrapper.m_Gameplay_Hang;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -577,6 +615,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @Interact.started += instance.OnInteract;
             @Interact.performed += instance.OnInteract;
             @Interact.canceled += instance.OnInteract;
+            @Hang.started += instance.OnHang;
+            @Hang.performed += instance.OnHang;
+            @Hang.canceled += instance.OnHang;
         }
 
         /// <summary>
@@ -609,6 +650,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @Interact.started -= instance.OnInteract;
             @Interact.performed -= instance.OnInteract;
             @Interact.canceled -= instance.OnInteract;
+            @Hang.started -= instance.OnHang;
+            @Hang.performed -= instance.OnHang;
+            @Hang.canceled -= instance.OnHang;
         }
 
         /// <summary>
@@ -724,5 +768,12 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnInteract(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Hang" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnHang(InputAction.CallbackContext context);
     }
 }

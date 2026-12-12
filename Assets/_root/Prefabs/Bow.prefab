@@ -824,7 +824,13 @@ MonoBehaviour:
   - {fileID: 6400194526517490310}
   _bottomParts:
   - {fileID: 1579537154858706296}
-  _handlePart: {fileID: 8537289600236057667}
+  _gravity: {x: 0, y: -9.81, z: 0}
+  _speed: 128
+  _castRadius: 0.05
+  _layerMask:
+    serializedVersion: 2
+    m_Bits: 201
+  _shotShader: {fileID: 4800000, guid: c4b8e2a19f0d4c6e8a7b5d3f1e9c0a42, type: 3}
 --- !u!1 &8537289599918380850
 GameObject:
   m_ObjectHideFlags: 0

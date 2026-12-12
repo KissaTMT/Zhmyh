@@ -11,7 +11,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
     public static class ArtFormsAssetCreator
     {
         private const int CREATE_PART_PRIORITY = 100;
-        private const string SHADER_NAME = "ArtForms/FlatDeform";
+        private const string SHADER_NAME = "ArtFormsLit";
 
         public static ArtFormsAsset CreateAndAssign(ArtFormsRenderer renderer)
         {
@@ -35,7 +35,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
             return asset;
         }
 
-        /// <summary>Материал на шейдере ArtForms/FlatDeform; создаётся один раз в Runtime/Materials.</summary>
+        /// <summary>Материал на шейдере ArtFormsLit; создаётся один раз в Runtime/Materials.</summary>
         public static Material EnsureDefaultMaterial()
         {
             Material material = AssetDatabase.LoadAssetAtPath<Material>(ArtMeshAssetPaths.FORM_MATERIAL);
@@ -47,7 +47,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
 
             if (shader == null)
             {
-                Debug.LogError("ArtForms: shader ArtForms/FlatDeform was not found.");
+                Debug.LogError("ArtForms: shader ArtFormsLit was not found.");
                 return null;
             }
 

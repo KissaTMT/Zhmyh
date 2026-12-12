@@ -60,7 +60,9 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
             asset.Topology.RingBias = authoring.Build.RingBias;
             asset.VertexOutlined = null;
             MeshShape.Write(asset, data.Vertices, data.Triangles);
-            asset.EnsureViewData();
+            if (asset.EnsureViewData())
+                asset.MarkDataChanged();
+
             EditorUtility.SetDirty(mesh);
             EditorUtility.SetDirty(asset);
             EditorUtility.SetDirty(authoring);
@@ -86,6 +88,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
             Undo.RecordObject(asset, "Bake ArtForms");
             MeshShape.Write(asset, vertices, triangles);
             asset.EnsureViewData();
+            ArtFormsPayloadBaker.Write(asset);
             EditorUtility.SetDirty(mesh);
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();

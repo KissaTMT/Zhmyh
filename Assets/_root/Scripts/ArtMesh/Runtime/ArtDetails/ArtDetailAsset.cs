@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -35,44 +34,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
             if (Views == null)
                 Views = new List<ArtDetailView>();
 
-            for (int viewIndex = 0; viewIndex < Views.Count; viewIndex++)
-                EnsureView(Views[viewIndex]);
-        }
-
-        private void EnsureView(ArtDetailView view)
-        {
-            if (view.PartDeltas == null)
-                view.PartDeltas = new List<ArtDetailPartDelta>();
-
-            while (view.PartDeltas.Count < Parts.Count)
-                view.PartDeltas.Add(new ArtDetailPartDelta());
-
-            while (view.PartDeltas.Count > Parts.Count)
-                view.PartDeltas.RemoveAt(view.PartDeltas.Count - 1);
-
-            for (int partIndex = 0; partIndex < Parts.Count; partIndex++)
-            {
-                ArtDetailPart part = Parts[partIndex];
-                ArtDetailPartDelta delta = view.PartDeltas[partIndex];
-
-                if (part.Mode != ArtDetailMeshMode.Grid)
-                    continue;
-
-                int vertexCount = part.GridVertexCount;
-
-                if (delta.Lattice != null && delta.Lattice.Length != part.LatticeCount)
-                    delta.Lattice = null;
-
-                if (delta.Vertices != null && delta.Vertices.Length == vertexCount)
-                    continue;
-
-                Vector3[] vertices = new Vector3[vertexCount];
-
-                if (partIndex == 0 && view.VertexDelta != null && view.VertexDelta.Length == vertexCount)
-                    Array.Copy(view.VertexDelta, vertices, vertexCount);
-
-                delta.Vertices = vertices;
-            }
         }
 
         private void OnValidate()

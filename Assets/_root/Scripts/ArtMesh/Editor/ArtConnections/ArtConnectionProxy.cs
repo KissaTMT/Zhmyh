@@ -24,16 +24,70 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
         private const float POSITION_EPSILON = 0.000001f;
         private const float ROTATION_DOT = 0.999999f;
 
-        private static readonly Dictionary<int, int> _indexById = new Dictionary<int, int>();
+        private static readonly Session _session = new Session();
 
-        private static Transform _folder;
-        private static Transform[] _points = new Transform[0];
-        private static Vector3[] _worldPositions = new Vector3[0];
-        private static Quaternion[] _worldRotations = new Quaternion[0];
-        private static ArtConnectionPreview _preview;
-        private static ArtConnectionPointMode _mode = ArtConnectionPointMode.Chain;
-        private static Vector3[] _syncedPositions = new Vector3[0];
-        private static Quaternion[] _syncedRotations = new Quaternion[0];
+        private static Dictionary<int, int> _indexById => _session.IndexById;
+
+        private static Transform _folder
+        {
+            get => _session.Folder;
+            set => _session.Folder = value;
+        }
+
+        private static Transform[] _points
+        {
+            get => _session.Points;
+            set => _session.Points = value;
+        }
+
+        private static Vector3[] _worldPositions
+        {
+            get => _session.WorldPositions;
+            set => _session.WorldPositions = value;
+        }
+
+        private static Quaternion[] _worldRotations
+        {
+            get => _session.WorldRotations;
+            set => _session.WorldRotations = value;
+        }
+
+        private static ArtConnectionPreview _preview
+        {
+            get => _session.Preview;
+            set => _session.Preview = value;
+        }
+
+        private static ArtConnectionPointMode _mode
+        {
+            get => _session.Mode;
+            set => _session.Mode = value;
+        }
+
+        private static Vector3[] _syncedPositions
+        {
+            get => _session.SyncedPositions;
+            set => _session.SyncedPositions = value;
+        }
+
+        private static Quaternion[] _syncedRotations
+        {
+            get => _session.SyncedRotations;
+            set => _session.SyncedRotations = value;
+        }
+
+        private sealed class Session
+        {
+            public readonly Dictionary<int, int> IndexById = new Dictionary<int, int>();
+            public Transform Folder;
+            public Transform[] Points = new Transform[0];
+            public Vector3[] WorldPositions = new Vector3[0];
+            public Quaternion[] WorldRotations = new Quaternion[0];
+            public ArtConnectionPreview Preview;
+            public ArtConnectionPointMode Mode = ArtConnectionPointMode.Chain;
+            public Vector3[] SyncedPositions = new Vector3[0];
+            public Quaternion[] SyncedRotations = new Quaternion[0];
+        }
 
         public static bool IsActive
         {
@@ -59,17 +113,17 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
         {
             Destroy();
 
-            if (preview == null || preview.Asset == null || preview.Character == null)
+            if (preview == null || preview.Asset == null || preview.Space == null)
                 return;
 
             ArtConnectionAsset asset = preview.Asset;
             asset.EnsureData();
-            Cleanup(preview.Character);
+            Cleanup(preview.Space);
             _preview = preview;
             _mode = mode;
             GameObject folderObject = new GameObject(ROOT_NAME) { hideFlags = FLAGS };
             _folder = folderObject.transform;
-            _folder.SetParent(preview.Character, false);
+            _folder.SetParent(preview.Space, false);
             MatchPoints(asset);
             Place(asset);
             Selection.activeGameObject = _points.Length > 0 ? _points[0].gameObject : folderObject;
@@ -89,14 +143,14 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             _indexById.Clear();
         }
 
-        public static void Cleanup(Transform character)
+        public static void Cleanup(Transform space)
         {
-            if (character == null)
+            if (space == null)
                 return;
 
-            for (int i = character.childCount - 1; i >= 0; i--)
+            for (int i = space.childCount - 1; i >= 0; i--)
             {
-                Transform child = character.GetChild(i);
+                Transform child = space.GetChild(i);
 
                 if (child.name == ROOT_NAME)
                     Object.DestroyImmediate(child.gameObject);
@@ -162,7 +216,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             if (_folder == null)
                 return;
 
-            if (preview == null || preview.Asset == null || preview.Character == null || _folder.parent != preview.Character)
+            if (preview == null || preview.Asset == null || preview.Space == null || _folder.parent != preview.Space)
             {
                 Destroy();
                 return;
@@ -275,7 +329,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
                 _worldRotations[i] = _points[i].localRotation;
             }
 
-            asset.ApplyWorldPose(_worldPositions, _worldRotations);
+            ArtConnectionEdits.ApplyWorldPose(asset, _worldPositions, _worldRotations);
             EditorUtility.SetDirty(asset);
             preview.Rebuild();
         }

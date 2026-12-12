@@ -20,7 +20,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
 
             using (SerializedObject serializedObject = new SerializedObject(preview))
             {
-                serializedObject.FindProperty("_character").objectReferenceValue = connection.transform;
+                serializedObject.FindProperty("_space").objectReferenceValue = connection.transform;
 
                 if (material != null)
                     serializedObject.FindProperty("_material").objectReferenceValue = material;

@@ -1,5 +1,6 @@
 using _root.Scripts.ArtMesh.Runtime.ArtConnections;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace _root.Scripts.ArtMesh.Authoring.ArtConnections
 {
@@ -15,7 +16,7 @@ namespace _root.Scripts.ArtMesh.Authoring.ArtConnections
         public const int EXECUTION_ORDER = 50;
 
         [SerializeField] private ArtConnectionAsset _asset;
-        [SerializeField] private Transform _character;
+        [SerializeField, FormerlySerializedAs("_character")] private Transform _space;
         [SerializeField] private Material _material;
 
         private ArtConnection _connection;
@@ -23,7 +24,7 @@ namespace _root.Scripts.ArtMesh.Authoring.ArtConnections
 
         public ArtConnectionAsset Asset => _asset;
 
-        public Transform Character => _character;
+        public Transform Space => _space;
 
         public Material Material => _material;
 
@@ -58,14 +59,14 @@ namespace _root.Scripts.ArtMesh.Authoring.ArtConnections
             _connection.Rebuild();
         }
 
-        public void SetPose(Vector3[] positions, Quaternion[] rotations, int count)
+        public void SetPointDeltas(Vector3[] positions, Quaternion[] rotations, int count)
         {
-            Connection.SetPose(positions, rotations, count);
+            Connection.SetPointDeltas(positions, rotations, count);
         }
 
-        public void ClearPose()
+        public void ClearPointDeltas()
         {
-            Connection.ClearPose();
+            Connection.ClearPointDeltas();
         }
 
         private void OnEnable()
@@ -98,7 +99,7 @@ namespace _root.Scripts.ArtMesh.Authoring.ArtConnections
         private void Push()
         {
             EnsureConnection();
-            Transform space = _character != null ? _character : transform;
+            Transform space = _space != null ? _space : transform;
             _connection.Configure(_asset, space, _material);
         }
 

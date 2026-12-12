@@ -91,7 +91,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Window
             EditorGUILayout.LabelField("Silhouette Mask", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "The detail is not drawn outside the silhouette of the target mesh (the outer ring, recalculated every frame). "
-                + "This works with materials that use the ArtDetails/MaskedUnlit shader. Inset moves the boundary inward.",
+                + "This works with materials that use the ArtDetailsLit shader. Inset moves the boundary inward.",
                 MessageType.None);
 
             using (SerializedObject serializedObject = new SerializedObject(detail))

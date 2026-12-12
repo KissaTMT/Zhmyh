@@ -1,3 +1,3 @@
-﻿public class ZhmyhAimingState : DecorateState
+public sealed class ZhmyhAimingState : DecorateState
 {
 }

@@ -98,6 +98,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
                         if (EditorGUI.EndChangeCheck())
                         {
                             serializedObject.ApplyModifiedProperties();
+                            asset.MarkDataChanged();
                             context.Target.Refresh();
                             context.RepositionProxies();
                             SceneView.RepaintAll();
@@ -155,7 +156,14 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
                     }
                 }
 
-                serializedObject.ApplyModifiedProperties();
+                if (serializedObject.ApplyModifiedProperties())
+                    asset.MarkDataChanged();
+            }
+
+            if (GUILayout.Button("Rebuild Atlas"))
+            {
+                ArtFormsPayloadBaker.Write(asset);
+                AssetDatabase.SaveAssets();
             }
 
             using (new EditorGUILayout.HorizontalScope())

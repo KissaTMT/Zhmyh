@@ -84,12 +84,14 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
         }
 
         /// <summary>
-        /// Собирает цепочку в осях персонажа.
+        /// Собирает цепочку в заданных осях.
         /// localRotations подменяет поворот точек; null оставляет поворот из ассета.
         /// </summary>
         public void CopyWorldPose(Quaternion[] localRotations, Vector3[] positions, Quaternion[] rotations)
         {
-            EnsureData();
+            if (Points == null || Points.Count == 0)
+                return;
+
             int count = Points.Count;
 
             if (positions == null || rotations == null || positions.Length < count || rotations.Length < count)
@@ -114,7 +116,63 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
             }
         }
 
-        public void ApplyWorldPose(Vector3[] positions, Quaternion[] rotations)
+        public void CopyWorldPoseAdditive(Vector3[] positionDeltas, Quaternion[] rotationDeltas, Vector3[] positions, Quaternion[] rotations)
+        {
+            if (Points == null || Points.Count == 0)
+                return;
+
+            int count = Points.Count;
+
+            if (positions == null || rotations == null || positions.Length < count || rotations.Length < count)
+                return;
+
+            Vector3 parentPosition = Vector3.zero;
+            Quaternion parentRotation = Quaternion.identity;
+
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 localPosition = Points[i].Position;
+                Quaternion localRotation = Points[i].Rotation;
+
+                if (positionDeltas != null && i < positionDeltas.Length)
+                    localPosition += positionDeltas[i];
+
+                if (rotationDeltas != null && i < rotationDeltas.Length)
+                    localRotation = localRotation * ArtConnectionPoint.NormalizeRotation(rotationDeltas[i]);
+
+                Vector3 worldPosition = parentPosition + parentRotation * localPosition;
+                Quaternion worldRotation = parentRotation * localRotation;
+                positions[i] = worldPosition;
+                rotations[i] = worldRotation;
+                parentPosition = worldPosition;
+                parentRotation = worldRotation;
+            }
+        }
+
+        public void LocalsFromChain(Vector3[] positions, Quaternion[] rotations, Vector3[] localPositions, Quaternion[] localRotations)
+        {
+            if (Points == null || positions == null || rotations == null || localPositions == null || localRotations == null)
+                return;
+
+            int count = Points.Count;
+
+            if (positions.Length < count || rotations.Length < count || localPositions.Length < count || localRotations.Length < count)
+                return;
+
+            Vector3 parentPosition = Vector3.zero;
+            Quaternion parentRotation = Quaternion.identity;
+
+            for (int i = 0; i < count; i++)
+            {
+                Quaternion inverse = Quaternion.Inverse(parentRotation);
+                localPositions[i] = inverse * (positions[i] - parentPosition);
+                localRotations[i] = ArtConnectionPoint.NormalizeRotation(inverse * rotations[i]);
+                parentPosition = positions[i];
+                parentRotation = rotations[i];
+            }
+        }
+
+        internal void ApplyWorldPose(Vector3[] positions, Quaternion[] rotations)
         {
             EnsureData();
             Vector3 parentPosition = Vector3.zero;
@@ -130,7 +188,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
             }
         }
 
-        public void ApplyStep(Vector3 step)
+        internal void ApplyStep(Vector3 step)
         {
             EnsureData();
 
@@ -138,7 +196,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
                 Points[i].Position = step;
         }
 
-        public void ApplyRadiusSpan(int from, int to, float startRadius, float endRadius)
+        internal void ApplyRadiusSpan(int from, int to, float startRadius, float endRadius)
         {
             EnsureData();
             int last = Points.Count - 1;
@@ -157,7 +215,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
             }
         }
 
-        public void AddPoint()
+        internal void AddPoint()
         {
             EnsureData();
             ArtConnectionPoint point = new ArtConnectionPoint();
@@ -172,7 +230,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
             Segments.Add(segment);
         }
 
-        public void RemovePointAt(int index)
+        internal void RemovePointAt(int index)
         {
             EnsureData();
 
@@ -212,7 +270,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtConnections
             ApplyWorldPose(worldPositions, worldRotations);
         }
 
-        public void ApplyPointOrder(ArtConnectionPoint[] previousOrder, Vector3[] worldPositions, Quaternion[] worldRotations)
+        internal void ApplyPointOrder(ArtConnectionPoint[] previousOrder, Vector3[] worldPositions, Quaternion[] worldRotations)
         {
             int count = Points.Count;
 

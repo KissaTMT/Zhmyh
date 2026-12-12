@@ -9,6 +9,13 @@ using UnityEngine.Serialization;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
 {
+    /// <summary>Правки сетки одного вида. В билд не входят.</summary>
+    [Serializable]
+    public sealed class ArtDetailViewAuthoring
+    {
+        public List<ArtDetailPartDelta> PartDeltas = new List<ArtDetailPartDelta>();
+    }
+
     /// <summary>Спрайт и режим сборки одной части. В билд не входит.</summary>
     [Serializable]
     public sealed class ArtDetailPartAuthoring
@@ -40,6 +47,8 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
 
         [FormerlySerializedAs("parts")]
         public List<ArtDetailPartAuthoring> Parts = new List<ArtDetailPartAuthoring>();
+
+        public List<ArtDetailViewAuthoring> ViewDeltas = new List<ArtDetailViewAuthoring>();
 
         [HideInInspector]
         [FormerlySerializedAs("sprite")]
@@ -110,7 +119,65 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
                 changed = true;
             }
 
+            PullDeltas(asset);
             return changed;
+        }
+
+        public ArtDetailPartDelta Delta(ArtDetailAsset asset, int viewIndex, int partIndex)
+        {
+            PullDeltas(asset);
+
+            while (ViewDeltas.Count <= viewIndex)
+                ViewDeltas.Add(new ArtDetailViewAuthoring());
+
+            ArtDetailViewAuthoring view = ViewDeltas[viewIndex];
+
+            if (view.PartDeltas == null)
+                view.PartDeltas = new List<ArtDetailPartDelta>();
+
+            while (view.PartDeltas.Count <= partIndex)
+                view.PartDeltas.Add(new ArtDetailPartDelta());
+
+            return view.PartDeltas[partIndex];
+        }
+
+        private void PullDeltas(ArtDetailAsset asset)
+        {
+            if (asset == null || asset.Views == null)
+                return;
+
+            if (ViewDeltas == null)
+                ViewDeltas = new List<ArtDetailViewAuthoring>();
+
+            bool moved = false;
+
+            for (int viewIndex = 0; viewIndex < asset.Views.Count; viewIndex++)
+            {
+                ArtDetailView view = asset.Views[viewIndex];
+
+                if (view.PartDeltas == null || view.PartDeltas.Count == 0)
+                    continue;
+
+                while (ViewDeltas.Count <= viewIndex)
+                    ViewDeltas.Add(new ArtDetailViewAuthoring());
+
+                ArtDetailViewAuthoring stored = ViewDeltas[viewIndex];
+
+                if (stored.PartDeltas == null)
+                    stored.PartDeltas = new List<ArtDetailPartDelta>();
+
+                if (stored.PartDeltas.Count == 0)
+                    stored.PartDeltas.AddRange(view.PartDeltas);
+
+                view.PartDeltas.Clear();
+                moved = true;
+            }
+
+            if (moved == false)
+                return;
+
+            EditorUtility.SetDirty(asset);
+            EditorUtility.SetDirty(this);
         }
 
         public void ApplyToAsset()

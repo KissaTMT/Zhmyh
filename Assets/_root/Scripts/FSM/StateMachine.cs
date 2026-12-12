@@ -26,11 +26,22 @@ public class StateMachine
         {
             var baseState = decorate1.BaseState;
 
+            if (state == baseState)
+            {
+                _currentState.Exit();
+                _currentState = baseState;
+
+                if (!_transitions.TryGetValue(_currentState.GetType(), out _currentTransitions))
+                    _currentTransitions = empty;
+
+                return;
+            }
+
             if (_transitions.TryGetValue(baseState.GetType(), out var baseTransitions) && IsExistTransitionToState(baseTransitions, state))
             {
                 baseState.Exit();
-                decorate1.SetBaseState(state);
                 state.Enter();
+                decorate1.SetBaseState(state);
                 return;
             }
             _currentState.Exit();

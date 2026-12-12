@@ -11,29 +11,27 @@ namespace _root.Scripts.ArtMesh.Editor.ArtMotion
         {
             DrawDefaultInspector();
             EditorGUILayout.Space();
-            EditorGUILayout.HelpBox("Play mode on the baked character. With debug keys, 1 plays idle and 2 plays run. Blinks and ear flicks play on their own.", MessageType.None);
+            EditorGUILayout.HelpBox("Play mode. 1 crossfades idle and 2 crossfades run. Blinks and ears are additive clips.", MessageType.None);
+
+            if (Application.isPlaying == false)
+                return;
+
+            ArtMeshPlayer player = (ArtMeshPlayer)target;
             EditorGUILayout.BeginHorizontal();
 
             if (GUILayout.Button("Idle"))
-                SetSlot(ArtMeshSlot.Idle);
+                player.PlayIdle();
 
             if (GUILayout.Button("Run"))
-                SetSlot(ArtMeshSlot.Run);
+                player.PlayRun();
 
             if (GUILayout.Button("Jump"))
-                SetSlot(ArtMeshSlot.Jump);
+                player.PlayJump();
 
             if (GUILayout.Button("Dash"))
-                SetSlot(ArtMeshSlot.Dash);
+                player.PlayDash();
 
             EditorGUILayout.EndHorizontal();
-        }
-
-        private void SetSlot(ArtMeshSlot slot)
-        {
-            serializedObject.Update();
-            serializedObject.FindProperty("_slot").intValue = (int)slot;
-            serializedObject.ApplyModifiedProperties();
         }
     }
 }

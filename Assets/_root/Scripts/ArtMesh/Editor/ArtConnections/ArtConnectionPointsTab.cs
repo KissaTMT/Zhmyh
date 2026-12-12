@@ -38,9 +38,9 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             if (preview == null)
                 return;
 
-            if (preview.Character == null)
+            if (preview.Space == null)
             {
-                EditorGUILayout.HelpBox("Assign a character on the Connection tab. Points live in its axes.", MessageType.Warning);
+                EditorGUILayout.HelpBox("Assign a space on the Connection tab. Points live in its axes.", MessageType.Warning);
                 return;
             }
 
@@ -145,7 +145,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
                 ArtConnectionProxy.Destroy();
 
             EditorGUILayout.EndHorizontal();
-            EditorGUILayout.HelpBox("Proxies are ordinary objects. You can move and rotate them with the editor tools. Scale is not saved.", MessageType.None);
+            EditorGUILayout.HelpBox("Proxies are ordinary objects. Move and rotate them with the editor tools. A proxy's own scale is not saved. Size on the Connection tab scales the whole chain.", MessageType.None);
         }
 
         private void DrawStep(ArtConnectionEditorContext context, ArtConnectionPreview preview)
@@ -159,7 +159,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
                 return;
 
             Undo.RecordObject(preview.Asset, "Space connection points");
-            preview.Asset.ApplyStep(context.Step);
+            ArtConnectionEdits.ApplyStep(preview.Asset, context.Step);
             EditorUtility.SetDirty(preview.Asset);
             ArtConnectionProxy.Reposition();
             preview.Rebuild();
@@ -189,7 +189,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             int from = context.RadiusWhole ? 0 : context.RadiusFrom;
             int to = context.RadiusWhole ? last : context.RadiusTo;
             Undo.RecordObject(asset, "Grade connection radius");
-            asset.ApplyRadiusSpan(from, to, context.RadiusStart, context.RadiusEnd);
+            ArtConnectionEdits.ApplyRadiusSpan(asset, from, to, context.RadiusStart, context.RadiusEnd);
             EditorUtility.SetDirty(asset);
             preview.Rebuild();
         }
@@ -197,7 +197,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
         private static void AddPoint(ArtConnectionEditorContext context, ArtConnectionPreview preview, ArtConnectionAsset asset)
         {
             Undo.RecordObject(asset, "Add connection point");
-            asset.AddPoint();
+            ArtConnectionEdits.AddPoint(asset);
             EditorUtility.SetDirty(asset);
             context.Point = asset.Points.Count - 1;
             ArtConnectionProxy.Reposition();
@@ -210,7 +210,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
                 return;
 
             Undo.RecordObject(asset, "Remove connection point");
-            asset.RemovePointAt(index);
+            ArtConnectionEdits.RemovePointAt(asset, index);
             EditorUtility.SetDirty(asset);
             context.Point = Mathf.Clamp(index, 0, asset.Points.Count - 1);
             ArtConnectionProxy.Reposition();
@@ -311,7 +311,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
                 asset.CopyWorldPose(positions, rotations);
                 positions[index] = position;
                 rotations[index] = rotation;
-                asset.ApplyWorldPose(positions, rotations);
+                ArtConnectionEdits.ApplyWorldPose(asset, positions, rotations);
             }
             else
             {
@@ -371,7 +371,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             for (int i = 0; i < orderAfter.Length; i++)
                 asset.Points.Add(orderAfter[i]);
 
-            asset.ApplyPointOrder(orderBefore, worldPositions, worldRotations);
+            ArtConnectionEdits.ApplyPointOrder(asset, orderBefore, worldPositions, worldRotations);
             EditorUtility.SetDirty(asset);
             ArtConnectionProxy.Adopt(orderBefore, asset);
             preview.Rebuild();

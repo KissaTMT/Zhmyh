@@ -1,0 +1,2174 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f3c2a1b6e5d4c7091ab23de45f67890, type: 3}
+  m_Name: Dash
+  m_EditorClassIdentifier: ArtMesh::_root.Scripts.ArtMesh.Runtime.ArtMotion.ArtMeshClip
+  _duration: 0.4
+  _loop: 0
+  _playbackSpeed: 1
+  _tracks:
+  - Path: Body pose bone
+    Kind: 1
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: -0.0275, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: -0.055, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: -0.055, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Head pose bone
+    Kind: 1
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: -0.0275, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 3.5
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: -0.055, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 7
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: -0.055, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 7
+  - Path: Body view bone
+    Kind: 2
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: -8
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: -16
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: -24
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: -24
+        Roll: 0
+  - Path: Head view bone
+    Kind: 2
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: -8
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: -20
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: -32
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: -32
+        Roll: 0
+  - Path: Body pose bone/Body/Jacket
+    Kind: 0
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.03053851, w: 0.99953359}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.06104854, w: 0.9981348}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.06104854, w: 0.9981348}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Body pose bone/Body/Jacket/Tie
+    Kind: 3
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.03053851, w: 0.99953359}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.06104854, w: 0.9981348}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.05911279, w: 0.99825131}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.35
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.05611911, w: 0.99842408}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.4
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.05427245, w: 0.99852616}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.45
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.05226423, w: 0.99863329}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.0501482, w: 0.99874179}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.04797813, w: 0.99884839}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.6
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.04580784, w: 0.99895027}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.04369114, w: 0.99904509}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.0416819, w: 0.99913093}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.03983396, w: 0.99920631}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.0368375, w: 0.99932127}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0.0348995, w: 0.99939083}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Left leg/0
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: -0.06975647, y: 0, z: 0, w: 0.99756405}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: -0.20791169, y: 0, z: 0, w: 0.9781476}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: -0.34202014, y: 0, z: 0, w: 0.93969262}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: -0.34202014, y: 0, z: 0, w: 0.93969262}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Left leg/2
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.1391731, y: 0, z: 0, w: 0.99026807}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.17364818, y: 0, z: 0, w: 0.98480775}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.20791169, y: 0, z: 0, w: 0.9781476}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.20791169, y: 0, z: 0, w: 0.9781476}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Right leg/0
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.08715574, y: 0, z: 0, w: 0.9961947}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.25038, y: 0, z: 0, w: 0.96814764}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.40673664, y: 0, z: 0, w: 0.91354546}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.40673664, y: 0, z: 0, w: 0.91354546}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Right leg/2
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.15643447, y: 0, z: 0, w: 0.98768834}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.36650123, y: 0, z: 0, w: 0.93041757}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.5591929, y: 0, z: 0, w: 0.82903757}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.5591929, y: 0, z: 0, w: 0.82903757}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Left hand/0
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.56186563, y: 0.03928947, z: 0.05763942, w: 0.82428214}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.51861677, y: 0.13412342, z: 0.21142624, w: 0.81752462}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.46678302, y: 0.2176645, z: 0.36225455, w: 0.7768574}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.46678302, y: 0.2176645, z: 0.36225455, w: 0.7768574}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Left hand/2
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.34202014, z: 0, w: 0.93969262}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.48480962, z: 0, w: 0.87461971}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.61566148, z: 0, w: 0.78801075}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.61566148, z: 0, w: 0.78801075}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Right hand/0
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.58240248, y: 0.04072555, z: 0.05663387, w: 0.80990208}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.59099838, y: 0.14188616, z: 0.18537814, w: 0.77215554}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.57929247, y: 0.24589507, z: 0.30365512, w: 0.71536663}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0.57929247, y: 0.24589507, z: 0.30365512, w: 0.71536663}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Right hand/2
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: -0.30901699, z: 0, w: 0.95105652}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: -0.42261826, z: 0, w: 0.90630779}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: -0.52991926, z: 0, w: 0.8480481}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: -0.52991926, z: 0, w: 0.8480481}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/0
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00523596, z: 0, w: 0.99998629}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01047178, z: 0, w: 0.99994517}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00853262, z: 0, w: 0.9999636}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/1
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00997531, z: 0, w: 0.99995025}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00405235, z: 0, w: 0.99999179}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01265124, z: 0, w: 0.99991997}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01090136, z: 0, w: 0.99994058}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00997531, z: 0, w: 0.99995025}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/2
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01210275, z: 0, w: 0.99992676}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00222385, z: 0, w: 0.99999753}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01329494, z: 0, w: 0.99991162}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01611483, z: 0, w: 0.99987015}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01428653, z: 0, w: 0.99989794}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01249729, z: 0, w: 0.99992191}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01210275, z: 0, w: 0.99992676}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/3
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01423873, z: 0, w: 0.99989862}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.05
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00053058, z: 0, w: 0.99999986}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01227883, z: 0, w: 0.99992461}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01894641, z: 0, w: 0.9998205}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01689481, z: 0, w: 0.99985727}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.8
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01504236, z: 0, w: 0.99988686}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01423873, z: 0, w: 0.99989862}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/4
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01638565, z: 0, w: 0.99986575}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00980023, z: 0, w: 0.99995198}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02170239, z: 0, w: 0.99976448}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01953356, z: 0, w: 0.9998092}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01776866, z: 0, w: 0.99984212}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01638565, z: 0, w: 0.99986575}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/5
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0185458, z: 0, w: 0.99982801}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00637795, z: 0, w: 0.99997966}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02277658, z: 0, w: 0.99974058}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02457367, z: 0, w: 0.99969802}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02269286, z: 0, w: 0.99974248}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02067982, z: 0, w: 0.99978615}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01873278, z: 0, w: 0.99982453}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0185458, z: 0, w: 0.99982801}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/6
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02072137, z: 0, w: 0.99978529}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00285236, z: 0, w: 0.99999593}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0215008, z: 0, w: 0.99976883}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02741316, z: 0, w: 0.99962419}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02543981, z: 0, w: 0.99967636}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0232027, z: 0, w: 0.99973078}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.9
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02128144, z: 0, w: 0.99977352}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02072137, z: 0, w: 0.99978529}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/7
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02291442, z: 0, w: 0.99973743}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00038544, z: 0, w: 0.99999993}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0181325, z: 0, w: 0.99983559}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03024652, z: 0, w: 0.99954247}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02821272, z: 0, w: 0.99960194}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02638374, z: 0, w: 0.99965189}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.8
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02457333, z: 0, w: 0.99969803}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02291442, z: 0, w: 0.99973743}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/8
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02512691, z: 0, w: 0.99968427}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01325047, z: 0, w: 0.99991221}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0326509, z: 0, w: 0.99946682}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03038131, z: 0, w: 0.99953838}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02834418, z: 0, w: 0.99959822}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02643961, z: 0, w: 0.99965041}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02512691, z: 0, w: 0.99968427}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/9
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02736069, z: 0, w: 0.99962563}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00775517, z: 0, w: 0.99996993}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03216436, z: 0, w: 0.99948259}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03586697, z: 0, w: 0.99935657}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03383168, z: 0, w: 0.99942754}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03170961, z: 0, w: 0.99949712}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.8
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02952094, z: 0, w: 0.99956416}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02776415, z: 0, w: 0.9996145}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02736069, z: 0, w: 0.99962563}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/10
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02961749, z: 0, w: 0.99956131}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00286886, z: 0, w: 0.99999588}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02868472, z: 0, w: 0.99958851}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03871017, z: 0, w: 0.99925048}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03667508, z: 0, w: 0.99932724}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03441861, z: 0, w: 0.9994075}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.8
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03204248, z: 0, w: 0.99948651}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03008436, z: 0, w: 0.99954736}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02961749, z: 0, w: 0.99956131}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/11
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03189895, z: 0, w: 0.9994911}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00013544, z: 0, w: 0.99999999}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02285043, z: 0, w: 0.99973889}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04154307, z: 0, w: 0.99913671}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03953915, z: 0, w: 0.99921802}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0371576, z: 0, w: 0.99930942}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.8
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03459638, z: 0, w: 0.99940137}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03243232, z: 0, w: 0.99947393}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03189895, z: 0, w: 0.9994911}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/12
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03420657, z: 0, w: 0.99941478}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01562156, z: 0, w: 0.99987798}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04312518, z: 0, w: 0.99906968}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.6
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04081586, z: 0, w: 0.99916669}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03900857, z: 0, w: 0.99923888}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.8
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0371829, z: 0, w: 0.99930848}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03480922, z: 0, w: 0.99939398}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03420657, z: 0, w: 0.99941478}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/13
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03654175, z: 0, w: 0.99933213}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00828036, z: 0, w: 0.99996572}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0406847, z: 0, w: 0.99917203}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04715903, z: 0, w: 0.99888739}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0453228, z: 0, w: 0.99897239}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04272279, z: 0, w: 0.99908696}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04077091, z: 0, w: 0.99916852}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03887065, z: 0, w: 0.99924425}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03654175, z: 0, w: 0.99933213}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/14
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03890578, z: 0, w: 0.99924288}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00243122, z: 0, w: 0.99999704}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03477873, z: 0, w: 0.99939504}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05000376, z: 0, w: 0.99874903}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.5
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04823884, z: 0, w: 0.99883583}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04554731, z: 0, w: 0.99896218}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04348708, z: 0, w: 0.99905399}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04145409, z: 0, w: 0.99914041}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03965409, z: 0, w: 0.99921347}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03890578, z: 0, w: 0.99924288}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/15
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04129985, z: 0, w: 0.9991468}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.2
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0, z: 0, w: 1}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02642619, z: 0, w: 0.99965077}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05283393, z: 0, w: 0.99860331}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05034478, z: 0, w: 0.9987319}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0483985, z: 0, w: 0.99882811}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04623474, z: 0, w: 0.9989306}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04407076, z: 0, w: 0.99902841}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04212391, z: 0, w: 0.99911239}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04129985, z: 0, w: 0.9991468}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/16
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04372501, z: 0, w: 0.9990436}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04194803, z: 0, w: 0.99911979}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01696846, z: 0, w: 0.99985603}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05295369, z: 0, w: 0.99859697}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.35
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05558821, z: 0, w: 0.99845378}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05327744, z: 0, w: 0.99857975}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05127522, z: 0, w: 0.99868456}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0490134, z: 0, w: 0.99879812}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0467208, z: 0, w: 0.99890799}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04462636, z: 0, w: 0.99900375}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04372501, z: 0, w: 0.9990436}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/17
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04618223, z: 0, w: 0.99893303}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04416854, z: 0, w: 0.99902409}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00806997, z: 0, w: 0.99996744}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04822827, z: 0, w: 0.99883634}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.35
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05844777, z: 0, w: 0.99829047}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05622527, z: 0, w: 0.99841811}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05417626, z: 0, w: 0.99853139}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05182245, z: 0, w: 0.99865631}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04940422, z: 0, w: 0.99877887}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04716208, z: 0, w: 0.99888725}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04618223, z: 0, w: 0.99893303}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/18
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04867235, z: 0, w: 0.9988148}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.15
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04641456, z: 0, w: 0.99892226}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0017174, z: 0, w: 0.99999853}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.03973517, z: 0, w: 0.99921025}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.35
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06129178, z: 0, w: 0.99811989}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0591863, z: 0, w: 0.99824695}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05710029, z: 0, w: 0.99836845}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05466119, z: 0, w: 0.99850496}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05212094, z: 0, w: 0.99864078}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04973161, z: 0, w: 0.99876262}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.04867235, z: 0, w: 0.9988148}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/19
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05119609, z: 0, w: 0.99868862}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0493393, z: 0, w: 0.99878207}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.02887347, z: 0, w: 0.99958307}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.35
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06390892, z: 0, w: 0.99795574}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.55
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06215847, z: 0, w: 0.99806629}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.65
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06004585, z: 0, w: 0.99819562}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.75
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05752878, z: 0, w: 0.99834385}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.85
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05487074, z: 0, w: 0.99849347}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.95
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05233535, z: 0, w: 0.99862957}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05119609, z: 0, w: 0.99868862}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/20
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05375407, z: 0, w: 0.9985542}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05172767, z: 0, w: 0.99866123}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.01736623, z: 0, w: 0.9998492}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.35
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06198561, z: 0, w: 0.99807704}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.4
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06687025, z: 0, w: 0.99776168}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.6
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06415005, z: 0, w: 0.99794026}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06175802, z: 0, w: 0.99809115}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.8
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05904459, z: 0, w: 0.99825535}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.9
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05628485, z: 0, w: 0.99841475}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05375407, z: 0, w: 0.9985542}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+  - Path: Tail/21
+    Kind: 4
+    Keys:
+    - Time: 0
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05634681, z: 0, w: 0.99841126}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05414852, z: 0, w: 0.99853289}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.25
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05239276, z: 0, w: 0.99862656}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.3
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.00726051, z: 0, w: 0.99997364}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.35
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.0547062, z: 0, w: 0.99850249}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.4
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06973106, z: 0, w: 0.99756583}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.6
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06714381, z: 0, w: 0.99774331}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.7
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06471761, z: 0, w: 0.99790362}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.8
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.06191826, z: 0, w: 0.99808122}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 0.9
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05903239, z: 0, w: 0.99825607}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0
+    - Time: 1
+      Pose:
+        Position: {x: 0, y: 0, z: 0}
+        Rotation: {x: 0, y: 0.05634681, z: 0, w: 0.99841126}
+        Scale: {x: 1, y: 1, z: 1}
+        Yaw: 0
+        Pitch: 0
+        Roll: 0

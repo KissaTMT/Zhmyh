@@ -5,9 +5,11 @@ using _root.Scripts.ArtMesh.Authoring.ArtConnections;
 
 namespace _root.Scripts.ArtMesh.Editor.ArtConnections
 {
-    /// <summary>Вкладка соединения: персонаж, материал, ассет, углы кольца и цвет.</summary>
+    /// <summary>Вкладка соединения: оси, размер, материал, ассет и цвет.</summary>
     public sealed class ArtConnectionSetupTab : IArtConnectionTab
     {
+        private const float MIN_SIZE = 0.0001f;
+
         public string Title
         {
             get { return "Connection"; }
@@ -28,13 +30,14 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
         {
             SerializedObject previewObject = new SerializedObject(preview);
             previewObject.Update();
-            EditorGUILayout.PropertyField(previewObject.FindProperty("_character"), new GUIContent("Character"));
+            EditorGUILayout.PropertyField(previewObject.FindProperty("_space"), new GUIContent("Space"));
             EditorGUILayout.PropertyField(previewObject.FindProperty("_material"), new GUIContent("Material"));
             previewObject.ApplyModifiedProperties();
+            DrawSize(preview);
             EditorGUILayout.BeginHorizontal();
 
-            if (GUILayout.Button("This Object As Character"))
-                AssignCharacter(preview, preview.transform);
+            if (GUILayout.Button("This Object As Space"))
+                AssignSpace(preview, preview.transform);
 
             if (GUILayout.Button("Default Material"))
                 AssignDefaultMaterial(preview);
@@ -131,13 +134,30 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             previewObject.ApplyModifiedProperties();
         }
 
-        private static void AssignCharacter(ArtConnectionPreview preview, Transform character)
+        private static void DrawSize(ArtConnectionPreview preview)
         {
-            if (character == null)
+            Transform space = preview.Space != null ? preview.Space : preview.transform;
+            EditorGUILayout.HelpBox("Size is the scale of Space. Offsets and thickness scale together.", MessageType.None);
+            EditorGUI.BeginChangeCheck();
+            float size = EditorGUILayout.FloatField("Size", space.localScale.x);
+
+            if (EditorGUI.EndChangeCheck() == false)
+                return;
+
+            Undo.RecordObject(space, "Connection size");
+            float next = Mathf.Max(MIN_SIZE, size);
+            space.localScale = new Vector3(next, next, next);
+            EditorUtility.SetDirty(space);
+            preview.Rebuild();
+        }
+
+        private static void AssignSpace(ArtConnectionPreview preview, Transform space)
+        {
+            if (space == null)
                 return;
 
             SerializedObject previewObject = new SerializedObject(preview);
-            previewObject.FindProperty("_character").objectReferenceValue = character;
+            previewObject.FindProperty("_space").objectReferenceValue = space;
             previewObject.ApplyModifiedProperties();
         }
 
@@ -160,7 +180,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtConnections
             if (material != null)
                 return material;
 
-            Shader shader = Shader.Find("ArtConnections/Unlit");
+            Shader shader = Shader.Find("ArtConnectionsLit");
 
             if (shader == null)
                 return null;

@@ -25,10 +25,12 @@ namespace _root.Scripts.ArtMesh.Authoring
             if (_driven)
                 return;
 
-            if (Camera.main == null)
+            Camera camera = ViewCameras.Resolve(null);
+
+            if (camera == null)
                 return;
 
-            ArtBillboard.Apply(transform, Camera.main.transform);
+            ArtBillboard.Apply(transform, camera.transform);
         }
     }
 }

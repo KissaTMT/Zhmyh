@@ -1,108 +1,383 @@
-using System;
-using System.Collections;
+using _root.Scripts;
+using Components;
+using System.Collections.Generic;
 using UnityEngine;
 
+[DefaultExecutionOrder(150)]
 public class Bow : MonoBehaviour
 {
-    public Vector3 ShootPoint => _shootPoint.transform.position;
-    public Transform Transform => _transform;
-    public float Tension => _tension;
+    private const float DRAW_RATE = 2f;
+    private const float BEND_DEGREES = 32f;
+    private const float RELEASE_TENSION = 0.25f;
+    private const float LAUNCH_SPEED = 128f;
+    private const float CAST_RADIUS = 0.05f;
+    private const float AIM_EPSILON_SQR = 0.0001f;
+    private const float MAX_FLIGHT_TIME = 4f;
+    private const float KICK_DEGREES = 8f;
+    private const float KICK_RESPONSE = 16f;
+    private const float KICK_EPSILON = 0.15f;
+
+    private static readonly Vector3 DEFAULT_GRAVITY = new Vector3(0f, -9.81f, 0f);
+
     [SerializeField] private Arrow _arrow;
     [SerializeField] private Transform _shootPoint;
     [SerializeField] private Transform[] _topParts;
     [SerializeField] private Transform[] _bottomParts;
-    [SerializeField] private Transform _handlePart;
+    [SerializeField] private Vector3 _gravity = DEFAULT_GRAVITY;
+    [SerializeField] private float _speed = LAUNCH_SPEED;
+    [SerializeField] private float _castRadius = CAST_RADIUS;
+    [SerializeField] private LayerMask _layerMask;
+    [SerializeField] private Shader _shotShader;
 
-    private float[] _topPartPrimeAngles;
-    private float[] _bottomPartPrimeAngles;
+    private readonly List<ArrowFlight> _flights = new List<ArrowFlight>();
 
-    private float _tension;
-    private Coroutine _release;
-    private Transform _transform;
+    private Tension _tension;
+    private BowShotFlash _flash;
+    private Vector3[] _topRest;
+    private Vector3[] _bottomRest;
+    private AimLine _aimLine;
+    private IImpactLookup _impacts;
+    private Transform _ignored;
+    private float _bank;
+    private float _kick;
+    private Timeflow _timeflow;
+    private bool _pulling;
+    private bool _release;
+    private bool _hasAim;
 
-    public void Pull()
+    public Transform ShootPoint => _shootPoint;
+
+    public float Draw => _tension == null ? 0f : _tension.Current;
+
+    public bool IsReturning => Forward == false && _flights.Count > 0;
+
+    private bool Forward => _timeflow == null || _timeflow.Absolute > 0;
+
+    public void Bind(Timeflow timeflow)
     {
-        if (_release != null) return;
+        _timeflow = timeflow;
+    }
 
-        _tension = Mathf.Clamp01(_tension + 2 * Time.deltaTime);
+    public void Pull(bool pulling)
+    {
+        if (Forward && _pulling && pulling == false)
+            _release = true;
 
-        for (var i = 0; i < _topParts.Length; i++)
+        if (pulling)
+            _kick = 0f;
+
+        _pulling = pulling;
+    }
+
+    public void StopPull()
+    {
+        _pulling = false;
+        _release = false;
+        _kick = 0f;
+    }
+
+    public void SetAim(AimLine line)
+    {
+        _aimLine = line;
+        _hasAim = true;
+    }
+
+    public void SetImpacts(IImpactLookup lookup)
+    {
+        _impacts = lookup;
+    }
+
+    public void SetIgnored(Transform root)
+    {
+        _ignored = root;
+    }
+
+    public void Return(float draw)
+    {
+        if (Forward || _tension == null || _tension.Step > 0 || _flights.Count > 0)
+            return;
+
+        if (draw <= RELEASE_TENSION || _hasAim == false || _arrow == null)
+            return;
+
+        Vector3 toAim = _aimLine.End - _aimLine.Start;
+
+        if (toAim.sqrMagnitude <= AIM_EPSILON_SQR)
+            return;
+
+        float clamped = Mathf.Clamp01(draw);
+        int spentStep = StepFor(clamped);
+        Vector3 velocity = toAim.normalized * (_speed * clamped);
+        int endStep = SolveReturnStep(_aimLine.Start, velocity);
+
+        if (endStep <= 0)
+            return;
+
+        Ballistic flight = new Ballistic();
+        flight.Launch(_aimLine.Start, velocity, _gravity);
+        flight.RestoreStep(endStep);
+
+        Impact hit = new Impact(flight, _impacts, _ignored, _castRadius, _layerMask);
+        TickOrder order = new TickOrder(_timeflow, flight, hit);
+        Arrow arrow = Instantiate(_arrow, flight.Position, Quaternion.identity);
+        arrow.Show(flight.Position, flight.Velocity);
+
+        ArrowFlight shot = new ArrowFlight(flight, hit, order, arrow, spentStep, _timeflow);
+        _flights.Add(shot);
+    }
+
+    public void Tick(float frameTime)
+    {
+        if (_tension == null)
+            return;
+
+        if (Forward == false)
         {
-            BowPartHandle(_topParts[i], Mathf.Lerp(_topPartPrimeAngles[i], _topPartPrimeAngles[i] + 32, _tension));
-            BowPartHandle(_bottomParts[i], Mathf.Lerp(_bottomPartPrimeAngles[i], _bottomPartPrimeAngles[i] - 32, _tension));
+            _release = false;
+            _kick = 0f;
+
+            if (_flash != null)
+                _flash.Stop();
         }
-    }
-    public void Release(Vector3 target)
-    {
-        Cancel(1 + 10 * _tension);
 
-        if (_tension > 0.25f) Shoot(target);
+        if (frameTime < 0f)
+            frameTime = -frameTime;
 
-        _tension = 0;
+        _bank += frameTime;
+
+        while (_bank >= FixedStep.QUANTUM)
+        {
+            _bank -= FixedStep.QUANTUM;
+            Step();
+        }
+
+        ApplyLimbs();
+        DecayKick(frameTime);
+
+        if (_flash != null && Forward)
+            _flash.Tick(frameTime);
     }
+
     private void Awake()
     {
-        _topPartPrimeAngles = new float[_topParts.Length];
-        _bottomPartPrimeAngles = new float[_bottomParts.Length];
+        if (_layerMask.value == 0)
+            _layerMask = LayerMask.GetMask("Default", "Hitbox", "Ground", "Climb");
 
-        for (var i = 0; i < _topParts.Length; i++)
+        CaptureRest();
+        _tension = new Tension(DRAW_RATE);
+        _flash = GetComponent<BowShotFlash>();
+
+        if (_flash == null)
+            _flash = gameObject.AddComponent<BowShotFlash>();
+
+        _flash.Init(_shotShader);
+        ApplyLimbs();
+    }
+
+    private void LateUpdate()
+    {
+        Tick(Time.deltaTime);
+    }
+
+    private void OnDestroy()
+    {
+        for (int i = 0; i < _flights.Count; i++)
+            _flights[i].Dismiss();
+
+        _flights.Clear();
+    }
+
+    private void Step()
+    {
+        if (_timeflow != null)
+            _tension.SetTimeflow(_timeflow.Absolute);
+
+        if (Forward)
         {
-            _topPartPrimeAngles[i] = _topParts[i].transform.localEulerAngles.z;
-            _bottomPartPrimeAngles[i] = _bottomParts[i].transform.localEulerAngles.z;
-        }
-
-        _transform = GetComponent<Transform>();
-    }
-    private void Shoot(Vector3 target)
-    {
-        var direction = CalculateDirectionToTarget(target);
-        Instantiate(_arrow, _shootPoint.position, Quaternion.identity).GetComponent<Arrow>().Init(direction, _tension);
-    }
-    private Vector3 CalculateDirectionToTarget(Vector3 target)
-    {
-        var delta = target - _transform.position;
-
-        var sqrDistance = delta.sqrMagnitude;
-        var sqrDistanceXZ = new Vector2(delta.x,delta.z).sqrMagnitude;
-        var sqrDistanceY = delta.y * delta.y;
-
-        //var maxSqrDistanceXZ = 32 * 32;
-        //var maxSqrDistanceY = 2 * 2;
-
-        var direction = delta.normalized;
-
-        //if (delta.y > 0 && sqrDistanceXZ < maxSqrDistanceXZ && sqrDistanceY < maxSqrDistanceY)
-        //{
-        //    direction.y *= Mathf.Lerp(1, 0.1f, 1 - sqrDistanceXZ / maxSqrDistanceXZ);
-        //}
-
-        return direction;
-    }
-    private void Cancel(float speed = 3)
-    {
-        _release = StartCoroutine(ReleaseRoutine(speed));
-    }
-    private void BowPartHandle(Transform part, float eulerZ)
-    {
-        part.transform.localRotation = 
-            Quaternion.Euler(part.transform.localEulerAngles.x, part.transform.localEulerAngles.y, eulerZ);
-    }
-    private IEnumerator ReleaseRoutine(float speed)
-    {
-        for(var t = 0f; t < 1f; t += speed * Time.deltaTime)
-        {
-            for (var i = 0; i < _topParts.Length; i++)
+            if (_release)
             {
-                BowPartHandle(_topParts[i], Mathf.Lerp(_topParts[i].localEulerAngles.z, _topPartPrimeAngles[i], t));
-                BowPartHandle(_bottomParts[i], Mathf.Lerp(_bottomParts[i].localEulerAngles.z, _bottomPartPrimeAngles[i], t));
+                _release = false;
+                TryLaunch();
             }
-            yield return null;
+            else if (_pulling)
+            {
+                _tension.Tick(FixedStep.QUANTUM);
+            }
+
+            TickFlights();
         }
-        for (var i = 0; i < _topParts.Length; i++)
+        else
         {
-            BowPartHandle(_topParts[i], _topPartPrimeAngles[i]);
-            BowPartHandle(_bottomParts[i], _bottomPartPrimeAngles[i]);
+            TickFlights();
+
+            if (_pulling)
+                _tension.Tick(FixedStep.QUANTUM);
         }
-        _release = null;
+    }
+
+    private void TryLaunch()
+    {
+        if (_tension.Current <= RELEASE_TENSION)
+        {
+            _tension.SetStep(0);
+            return;
+        }
+
+        if (_hasAim == false || _arrow == null)
+            return;
+
+        Vector3 toAim = _aimLine.End - _aimLine.Start;
+
+        if (toAim.sqrMagnitude <= AIM_EPSILON_SQR)
+            return;
+
+        int spentStep = _tension.Step;
+        float draw = _tension.Current;
+        Vector3 direction = toAim.normalized;
+        Vector3 velocity = direction * (_speed * draw);
+        _tension.SetStep(0);
+        _kick = KICK_DEGREES * draw;
+
+        Ballistic flight = new Ballistic();
+        flight.Launch(_aimLine.Start, velocity, _gravity);
+
+        Impact hit = new Impact(flight, _impacts, _ignored, _castRadius, _layerMask);
+        TickOrder order = new TickOrder(_timeflow, flight, hit);
+        Arrow arrow = Instantiate(_arrow, _aimLine.Start, Quaternion.identity);
+        arrow.Show(_aimLine.Start, velocity);
+
+        _flights.Add(new ArrowFlight(flight, hit, order, arrow, spentStep, _timeflow));
+
+        if (_flash != null)
+            _flash.Play(_aimLine.Start, direction, draw);
+    }
+
+    private int SolveReturnStep(Vector3 origin, Vector3 velocity)
+    {
+        Ballistic scratch = new Ballistic();
+        scratch.SetTimeflow(1);
+        scratch.Launch(origin, velocity, _gravity);
+
+        Impact scratchHit = new Impact(scratch, null, _ignored, _castRadius, _layerMask);
+        scratchHit.SetTimeflow(1);
+
+        int cap = Mathf.CeilToInt(MAX_FLIGHT_TIME / FixedStep.QUANTUM);
+
+        if (cap < 1)
+            cap = 1;
+
+        int guard = 0;
+
+        while (scratch.Step < cap && guard < cap)
+        {
+            guard++;
+            int stepBefore = scratch.Step;
+            scratch.Tick(FixedStep.QUANTUM);
+            scratchHit.Tick(FixedStep.QUANTUM);
+
+            if (scratchHit.IsLatched == false)
+                continue;
+
+            scratch.RestoreStep(stepBefore);
+            break;
+        }
+
+        return scratch.Step;
+    }
+
+    private int StepFor(float draw)
+    {
+        float span = DRAW_RATE * FixedStep.QUANTUM;
+
+        if (span <= 0f)
+            return 0;
+
+        int step = Mathf.CeilToInt(draw / span);
+
+        if (step < 0)
+            return 0;
+
+        return step;
+    }
+
+    private void TickFlights()
+    {
+        for (int i = _flights.Count - 1; i >= 0; i--)
+        {
+            ArrowFlight flight = _flights[i];
+            flight.Tick(FixedStep.QUANTUM);
+
+            if (flight.HasReturned == false)
+                continue;
+
+            _tension.SetStep(flight.SpentStep);
+            flight.Dismiss();
+            _flights.RemoveAt(i);
+        }
+    }
+
+    private void CaptureRest()
+    {
+        _topRest = RestOf(_topParts);
+        _bottomRest = RestOf(_bottomParts);
+    }
+
+    private void ApplyLimbs()
+    {
+        if (_topParts == null || _bottomParts == null || _topRest == null || _bottomRest == null)
+            return;
+
+        int count = _topParts.Length;
+
+        if (_bottomParts.Length < count)
+            count = _bottomParts.Length;
+
+        float tension = _tension.Current;
+        float kick = _kick;
+
+        for (int i = 0; i < count; i++)
+        {
+            Bend(_topParts[i], _topRest[i], _topRest[i].z + BEND_DEGREES * tension - kick);
+            Bend(_bottomParts[i], _bottomRest[i], _bottomRest[i].z - BEND_DEGREES * tension + kick);
+        }
+    }
+
+    private void DecayKick(float frameTime)
+    {
+        if (_kick == 0f)
+            return;
+
+        _kick *= Mathf.Exp(-KICK_RESPONSE * frameTime);
+
+        if (_kick > KICK_EPSILON)
+            return;
+
+        _kick = 0f;
+    }
+
+    private static Vector3[] RestOf(Transform[] parts)
+    {
+        if (parts == null)
+            return new Vector3[0];
+
+        Vector3[] rest = new Vector3[parts.Length];
+
+        for (int i = 0; i < parts.Length; i++)
+        {
+            if (parts[i] == null)
+                continue;
+
+            rest[i] = parts[i].localEulerAngles;
+        }
+
+        return rest;
+    }
+
+    private static void Bend(Transform part, Vector3 rest, float eulerZ)
+    {
+        if (part == null)
+            return;
+
+        part.localRotation = Quaternion.Euler(rest.x, rest.y, eulerZ);
     }
 }

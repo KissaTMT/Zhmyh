@@ -49,7 +49,8 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
             int columns = Mathf.Clamp(part.LatticeColumns, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
             int rows = Mathf.Clamp(part.LatticeRows, ArtDetailPart.MIN_LATTICE_DIMENSION, LatticeMath.MAX_DIM);
             _lattice = new Vector3[columns * rows];
-            Vector3[] saved = detail.Asset.Views[viewIndex].PartDeltas[partIndex].Lattice;
+            ArtDetailAuthoring authoring = ArtDetailAuthoringRepository.GetOrCreate(detail.Asset);
+            Vector3[] saved = authoring != null ? authoring.Delta(detail.Asset, viewIndex, partIndex).Lattice : null;
 
             if (saved != null && saved.Length == _lattice.Length)
                 Array.Copy(saved, _lattice, _lattice.Length);
@@ -112,8 +113,11 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
             if (_viewIndex >= asset.Views.Count)
                 return false;
 
-            ArtDetailView view = asset.Views[_viewIndex];
-            ArtDetailPartDelta delta = view.PartDeltas[_partIndex];
+            ArtDetailAuthoring authoring = ArtDetailAuthoringRepository.GetOrCreate(asset);
+            ArtDetailPartDelta delta = authoring != null ? authoring.Delta(asset, _viewIndex, _partIndex) : null;
+
+            if (delta == null)
+                return false;
             bool hasOffset = HasOffset(_lattice);
 
             if (bake == false && Same(delta.Lattice, _lattice))
@@ -141,6 +145,9 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
                 delta.Lattice = (Vector3[])_lattice.Clone();
 
             EditorUtility.SetDirty(asset);
+
+            if (authoring != null)
+                EditorUtility.SetDirty(authoring);
 
             if (bake)
             {

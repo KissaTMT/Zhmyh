@@ -11,10 +11,10 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
     /// <summary>Создание объектов и ассетов: деталь, материал по умолчанию, ArtDetailAsset.</summary>
     public static class DetailObjectCreator
     {
-        private const string MASK_SHADER = "ArtDetails/MaskedUnlit";
+        private const string MASK_SHADER = "ArtDetailsLit";
         private const int CREATE_MENU_PRIORITY = 101;
 
-        /// <summary>Материал на шейдере ArtDetails/MaskedUnlit; создаётся один раз в Runtime/Materials.</summary>
+        /// <summary>Материал на шейдере ArtDetailsLit; создаётся один раз в Runtime/Materials.</summary>
         public static Material EnsureDefaultMaterial()
         {
             Material material = AssetDatabase.LoadAssetAtPath<Material>(ArtMeshAssetPaths.DETAIL_MATERIAL);

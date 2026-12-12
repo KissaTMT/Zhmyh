@@ -55,6 +55,35 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             if (asset == null || asset.Views == null)
                 return Vector3.zero;
 
+            Vector3[] baked = ArtFormsKeyAtlas.Deltas(asset);
+
+            if (baked != null && asset.VertexCount > 0)
+            {
+                Vector3 deltaFromRows = Vector3.zero;
+                int countFromRows = state.KeyCount;
+                int width = asset.VertexCount;
+
+                if (countFromRows > ArtFormsState.MAX_KEYS)
+                    countFromRows = ArtFormsState.MAX_KEYS;
+
+                for (int key = 0; key < countFromRows; key++)
+                {
+                    int viewIndex = state.KeyIndex[key];
+
+                    if (viewIndex < 0 || viewIndex >= asset.Views.Count)
+                        continue;
+
+                    int texel = viewIndex * width + index;
+
+                    if (texel < 0 || texel >= baked.Length)
+                        continue;
+
+                    deltaFromRows += state.KeyWeight[key] * baked[texel];
+                }
+
+                return deltaFromRows;
+            }
+
             Vector3 delta = Vector3.zero;
             int count = state.KeyCount;
             ArtFormsGeometry geometry = asset.Geometry;

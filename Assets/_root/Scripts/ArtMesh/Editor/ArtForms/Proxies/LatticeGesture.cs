@@ -150,6 +150,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Proxies
             view.Scale = scaleAfter;
             Array.Copy(after, view.LatticeDelta, after.Length);
             Undo.FlushUndoRecordObjects();
+            asset.MarkDataChanged();
             EditorUtility.SetDirty(asset);
             _tracked = true;
             Abort();

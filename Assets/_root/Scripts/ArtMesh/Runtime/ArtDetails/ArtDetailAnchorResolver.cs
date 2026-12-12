@@ -26,9 +26,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
             if (binding.Triangle < 0 || triangleStart + 2 >= geometry.Triangles.Length)
                 return false;
 
-            if (state.VertexDelta.Length != geometry.VertexCount)
-                return false;
-
             Vector3 barycentric = binding.Barycentric;
             int i0 = geometry.Triangles[triangleStart];
             int i1 = geometry.Triangles[triangleStart + 1];

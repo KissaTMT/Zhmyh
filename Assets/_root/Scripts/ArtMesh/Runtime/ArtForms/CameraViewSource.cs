@@ -1,4 +1,5 @@
 using UnityEngine;
+using _root.Scripts.ArtMesh.Runtime;
 
 namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 {
@@ -14,7 +15,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 
         public Vector3 Resolve(ArtFormsAsset asset, Transform part, ArtFormsViewBlender blender, ArtFormsState state)
         {
-            Camera cam = Camera != null ? Camera : Camera.main;
+            Camera cam = Camera != null ? Camera : ViewCameras.Resolve(null);
 
             if (cam != null)
                 _last = ArtFormsViewDirection.FromCamera(cam, part, Space);

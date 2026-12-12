@@ -7,7 +7,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
 {
     /// <summary>
     /// Отражает уже существующий вид по выбранным осям. Это инструмент редактора: в рантайме понятия зеркала нет.
-    /// Offset меняет знак через начало детали — так боковой вид уходит на другую сторону персонажа.
+    /// Offset меняет знак через начало детали — так боковой вид уходит на другую сторону.
     /// Вершины и решётка отражаются вокруг выбранной точки пересечения осей. В режиме Part Origin это по-прежнему (0, 0).
     /// Углы: по X yaw' = 360 − yaw (90° ↔ 270°), по Y pitch меняет знак. Повтор с теми же осями возвращает вид назад.
     /// </summary>
@@ -45,6 +45,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Core
             if (TryMirror(asset, asset.Views[index], mirrorX, mirrorY, mirrorOffset, mirrorVertices, mirrorAngles, frame, out error) == false)
                 return false;
 
+            asset.MarkDataChanged();
             EditorUtility.SetDirty(asset);
             return true;
         }

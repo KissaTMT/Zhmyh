@@ -22,7 +22,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtDetails.Core
     /// <summary>Проверяет, что деталь настроена правильно, и объясняет, чего не хватает. Только чтение.</summary>
     public static class DetailValidator
     {
-        private const string MASK_SHADER = "ArtDetails/MaskedUnlit";
+        private const string MASK_SHADER = "ArtDetailsLit";
 
         public static List<DetailIssue> Validate(ArtDetail detail)
         {

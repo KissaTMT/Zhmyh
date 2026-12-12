@@ -21,7 +21,7 @@ namespace Components
         }
         public void Move(float dt)
         {
-            _contribute = _direction * _speed * dt;
+            _contribute = _direction * _speed * dt * relativeTimeflow;
         }
 
         public void Tick(float dt)

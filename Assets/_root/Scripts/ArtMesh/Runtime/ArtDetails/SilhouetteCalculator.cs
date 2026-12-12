@@ -1,5 +1,6 @@
 using _root.Scripts.ArtMesh.Runtime.ArtForms;
 using UnityEngine;
+using _root.Scripts.ArtMesh.Runtime;
 
 namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
 {
@@ -10,7 +11,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
     public sealed class SilhouetteCalculator
     {
         public const int MIN_POINTS = 3;
-        public const int MAX_POINTS = 128;    // ArtForms допускает до 128 лучей
+        public const int MAX_POINTS = ArtMeshLimits.SILHOUETTE_RAYS;
 
         /// <summary>Записывает точки в buffer, возвращает их число (0, если силуэт получить нельзя).</summary>
         public int Compute(ArtFormsAsset asset, ArtFormsState state, Vector2[] buffer, ArtForm form)
@@ -22,9 +23,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
             ArtFormsTopology topology = asset.Topology;
 
             if (geometry == null || geometry.IsValid == false || topology.IsRadialFor(geometry.VertexCount) == false)
-                return 0;
-
-            if (state.VertexDelta.Length != geometry.VertexCount)
                 return 0;
 
             int count = Mathf.Min(topology.Rays, buffer.Length);

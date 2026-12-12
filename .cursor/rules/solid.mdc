@@ -1,0 +1,33 @@
+---
+description: Follow SOLID when designing code; explain and get permission before any violation
+alwaysApply: true
+---
+
+# SOLID
+
+When designing or changing code, satisfy all five principles. A local shortcut, a smaller diff, or matching nearby code is not a reason to break one.
+
+- **SRP.** One type, one reason to change. Split orchestration, rules, I/O, and presentation into separate types.
+- **OCP.** Add behavior through new types or strategies. Do not edit a stable type for every new case.
+- **LSP.** A subtype must be usable wherever its base type is, with the same contract. Do not weaken preconditions or strengthen postconditions.
+- **ISP.** Depend on small interfaces the caller actually uses. Do not force a client to implement unused members.
+- **DIP.** High-level code depends on abstractions. Concrete I/O, Unity, and framework types stay at the edges and are injected.
+
+## Exceptions
+
+If a correct design would violate a principle, stop before writing that code.
+
+1. Name the principle.
+2. Explain why the violation is necessary (engine constraint, existing contract, or a worse design if the principle is kept).
+3. Wait for Igor's explicit permission.
+4. Implement the violation only after that permission, and keep it as small as possible.
+
+Do not ship the violating code in the same change that asks for permission.
+
+```csharp
+// ❌ BAD: one service owns scoring rules and save I/O (SRP), and grows a switch per mode (OCP)
+public void Apply(Mode mode) { /* rules + File.WriteAllText */ }
+
+// ✅ GOOD: rules behind an abstraction; persistence injected at the edge
+public void Apply(IScoreRule rule) => _store.Save(rule.Score(state));
+```

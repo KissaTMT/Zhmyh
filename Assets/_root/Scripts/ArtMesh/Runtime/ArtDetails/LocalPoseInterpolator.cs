@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using _root.Scripts.ArtMesh.Runtime.ArtForms;
 
 namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
 {
@@ -13,9 +14,9 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
     /// </summary>
     public static class LocalPoseInterpolator
     {
-        private const float PITCH_TOLERANCE = 0.5f;
-        private const float SAME_YAW_SPAN = 1e-4f;
-        private const float YAW_SPAN_EPSILON = 1e-5f;
+        private static float[] _yaws = new float[8];
+        private static float[] _pitches = new float[8];
+        private static bool[] _layer = new bool[8];
 
         public static ArtDetailPose Evaluate(List<ArtDetailView> views, float yaw, float pitch)
         {
@@ -53,80 +54,50 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtDetails
             if (float.IsPositiveInfinity(above))
                 above = maxPitch;     // запрос выше всех слоёв
 
-            if (Mathf.Abs(above - below) < PITCH_TOLERANCE)
+            if (Mathf.Abs(above - below) < YawBracket.PITCH_TOLERANCE)
                 return Layer(views, below, yaw);
 
             float t = Mathf.Clamp01((pitch - below) / (above - below));
             return ArtDetailPose.Lerp(Layer(views, below, yaw), Layer(views, above, yaw), t);
         }
 
-        // Поза слоя одного pitch на заданном yaw: интерполяция между соседними видами по кругу.
         private static ArtDetailPose Layer(List<ArtDetailView> views, float layerPitch, float yaw)
         {
-            int previous = -1;
-            int next = -1;
-            int first = -1;
-            int last = -1;
-            float previousYaw = float.NegativeInfinity;
-            float nextYaw = float.PositiveInfinity;
-            float firstYaw = float.PositiveInfinity;
-            float lastYaw = float.NegativeInfinity;
+            int count = views.Count;
+            Ensure(count);
 
-            for (int i = 0; i < views.Count; i++)
+            for (int i = 0; i < count; i++)
             {
                 ArtDetailView view = views[i];
-
-                if (Mathf.Abs(view.Pitch - layerPitch) >= PITCH_TOLERANCE)
-                    continue;
-
-                float repeatedYaw = Mathf.Repeat(view.Yaw, ArtDetailView.YAW_MAX);
-
-                if (repeatedYaw < firstYaw)
-                {
-                    firstYaw = repeatedYaw;
-                    first = i;
-                }
-
-                if (repeatedYaw > lastYaw)
-                {
-                    lastYaw = repeatedYaw;
-                    last = i;
-                }
-
-                if (repeatedYaw <= yaw && repeatedYaw > previousYaw)
-                {
-                    previousYaw = repeatedYaw;
-                    previous = i;
-                }
-
-                if (repeatedYaw > yaw && repeatedYaw < nextYaw)
-                {
-                    nextYaw = repeatedYaw;
-                    next = i;
-                }
+                _yaws[i] = view.Yaw;
+                _pitches[i] = view.Pitch;
+                _layer[i] = Mathf.Abs(view.Pitch - layerPitch) < YawBracket.PITCH_TOLERANCE;
             }
 
-            if (first < 0)
+            int previous;
+            int next;
+            float blend;
+
+            if (YawBracket.TryBracket(_yaws, _pitches, _layer, count, layerPitch, yaw, out previous, out next, out blend) == false)
                 return ArtDetailPose.Identity;
 
-            if (lastYaw - firstYaw < SAME_YAW_SPAN)
-                return views[first].ToPose();          // в слое один вид
+            if (previous == next || blend <= YawBracket.YAW_SPAN_EPSILON)
+                return views[previous].ToPose();
 
-            if (previous < 0)
-            {
-                previous = last;
-                previousYaw = lastYaw - ArtDetailView.YAW_MAX;               // левее первого вида: предыдущий = последний по кругу
-            }
+            if (blend >= 1f - YawBracket.YAW_SPAN_EPSILON)
+                return views[next].ToPose();
 
-            if (next < 0)
-            {
-                next = first;
-                nextYaw = firstYaw + ArtDetailView.YAW_MAX;             // правее последнего: следующий = первый по кругу
-            }
-
-            float span = nextYaw - previousYaw;
-            float blend = span > YAW_SPAN_EPSILON ? Mathf.Clamp01((yaw - previousYaw) / span) : 0f;
             return ArtDetailPose.Lerp(views[previous].ToPose(), views[next].ToPose(), blend);
+        }
+
+        private static void Ensure(int count)
+        {
+            if (_yaws.Length >= count)
+                return;
+
+            _yaws = new float[count];
+            _pitches = new float[count];
+            _layer = new bool[count];
         }
     }
 }

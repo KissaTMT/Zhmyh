@@ -1,0 +1,38 @@
+---
+description: Timeflow is the clock of every system that lives in the game world
+alwaysApply: true
+---
+
+# Timeflow
+
+`Timeflow` is the clock of the game world. Every system that lives in the world — movement, jump, dash, gravity, climb, grip, idle, bow, arrows, and anything new that advances with the world — reads that object. Do not invent a second clock.
+
+The player owns the reference clock. Every other object's `Timeflow` depends on it through `SetRelativeFlow(playerTimeflow)` and `CalculateRelativeTimeflow()`. `Relative` is how the player sees that object: `player.Absolute * object.Absolute`.
+
+- Player `Absolute` 1, object `Absolute` -1 → `Relative` -1. The player sees the object reversed.
+- Player `Absolute` -1, object `Absolute` -1 → `Relative` 1. Same stream, the player sees the object running forward.
+
+The player's own systems read `Absolute`. Every other object's systems read `Relative`. Do not multiply the two signs at the call site. When the player's `Absolute` changes, each dependent calls `CalculateRelativeTimeflow()` again.
+
+A copied `int` sign, a local `_timeflow`, or a per-frame broadcast of a sign is a second clock. Pass the existing `Timeflow` and read `Absolute` or `Relative` at the use site.
+
+`UnitComponent.SetTimeflow(int)` is the edge for a component that already takes an int. Pass `Absolute` for the player and `Relative` for anyone else. The component does not own a clock of its own.
+
+A system that cannot reference `Timeflow` (the ArtMesh assembly) may take an int at that boundary. The world-side owner still holds `Timeflow` and passes `Absolute` or `Relative` across. Do not grow another clock on the world side of the boundary.
+
+Do not construct a new `Timeflow` for an object that already has one.
+
+Editor, authoring, and UI that do not advance with the world are outside this rule.
+
+```csharp
+// ❌ BAD: the caller multiplies signs and stores a private clock
+_sign = _playerTimeflow.Absolute * _other.Absolute;
+_jumper.PerfomJump(_sign);
+
+// ✅ GOOD: the player reads Absolute; another body is tied to the player and reads Relative
+_jumper.PerfomJump(_playerTimeflow.Absolute);
+
+_other.SetRelativeFlow(_playerTimeflow);
+_other.CalculateRelativeTimeflow();
+_mover.SetTimeflow(_other.Relative);
+```

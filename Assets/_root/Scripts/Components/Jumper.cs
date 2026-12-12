@@ -27,9 +27,9 @@ namespace Components
         public void PerfomJump(float directionModifier = 1)
         {
             _directionModifier = Mathf.Sign(directionModifier);
-            _current = _directionModifier == 1 ? 0 : 1;
-            _elapsedTime = _current;
-            _previous = _elapsedTime;
+            _current = _directionModifier == 1 ? 0f : 1f;
+            _elapsedTime = _directionModifier == 1 ? 0f : _duration;
+            _previous = _current;
         }
         public void Jump(float dt)
         {

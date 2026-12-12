@@ -30,8 +30,8 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
         public ArtFormsRenderer Target { get; private set; }
         public ProxySession Session { get; private set; }
         public int ViewIndex { get; private set; } = -1;
-        public RimSpinSession Spin { get; private set; }
-        public float SpinValue { get; private set; }
+        public RimSpinSession Spin { get; internal set; }
+        public float SpinValue { get; internal set; }
 
         // предпросмотр направления без камеры
         public bool ManualPreview { get; private set; }
@@ -240,103 +240,30 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
         /// <summary>Блокирует (или разблокирует) выбранные вершины внешнего кольца. Остальные выбранные игнорируются.</summary>
         public string LockSelected(bool lockIt)
         {
-            if (HasVertexSession == false)
-                return "Vertex proxies are required.";
-
-            ProxySession session = Session;
-            int rings = ProxySelectionTools.Rings(session);
-
-            if (rings == 0)
-                return "The mesh topology is not radial.";
-
-            int rayCount = ProxySelectionTools.Rays(session);
-            int first = 1 + (rings - 1) * rayCount;
-            int count = 0;
-
-            foreach (int index in ProxySelectionTools.SelectedIndices(session))
-            {
-                if (index < first || index >= first + rayCount)
-                    continue;
-
-                if (lockIt)
-                    session.LockedVertices.Add(index);
-                else
-                    session.LockedVertices.Remove(index);
-
-                count++;
-            }
-
-            SceneView.RepaintAll();
-
-            if (count == 0)
-                return "Select outer-ring vertices.";
-
-            string countText = count.ToString();
-            string totalText = session.LockedVertices.Count.ToString();
-            string action;
-
-            if (lockIt)
-                action = "Locked: ";
-            else
-                action = "Unlocked: ";
-
-            return action + countText + ". Total locked: " + totalText + ".";
+            return ArtFormsLockService.Lock(this, lockIt);
         }
 
         public string ClearLocks()
         {
-            if (Session == null)
-                return "";
-
-            Session.LockedVertices.Clear();
-            SceneView.RepaintAll();
-            return "Locks cleared.";
+            return ArtFormsLockService.Clear(this);
         }
 
         // ------------------------------------------------------------ прокрутка кольца по контуру
 
         public string BeginSpin()
         {
-            if (HasVertexSession == false)
-                return "Vertex proxies are required.";
-
-            ArtFormsAuthoring authoring = Authoring(true);
-
-            if (authoring == null)
-                return "No authoring data.";
-
-            ArtContour contour = Contours.Get(authoring.ContourSprite, ContourOptions.MirrorContour, authoring.Build.AlphaThreshold, true, out string error);
-
-            if (contour == null)
-                return error;
-
-            Spin = RimSpinSession.Begin(Session, contour, ContourOptions, out error);
-            SpinValue = 0f;
-            return Spin == null ? error : "";
+            return ArtFormsSpinService.Begin(this);
         }
 
         public void ApplySpin(float value)
         {
-            if (Spin == null)
-                return;
-
-            SpinValue = value;
-            Spin.Apply(value);
-            SceneView.RepaintAll();
+            ArtFormsSpinService.Apply(this, value);
         }
 
         /// <summary>keep = true оставляет результат, false возвращает правки к моменту начала прокрутки.</summary>
         public void EndSpin(bool keep)
         {
-            if (Spin == null)
-                return;
-
-            if (keep == false)
-                Spin.Cancel();
-
-            Spin = null;
-            SpinValue = 0f;
-            SceneView.RepaintAll();
+            ArtFormsSpinService.End(this, keep);
         }
 
         // ------------------------------------------------------------ источник вида
@@ -420,6 +347,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
 
             if (HasOffset(lattice))
             {
+                asset.MarkDataChanged();
                 EditorUtility.SetDirty(asset);
                 return;
             }
@@ -428,6 +356,7 @@ namespace _root.Scripts.ArtMesh.Editor.ArtForms.Window
             {
                 Undo.RecordObject(asset, "Edit ArtForms lattice");
                 view.LatticeDelta = null;
+                asset.MarkDataChanged();
                 EditorUtility.SetDirty(asset);
                 return;
             }

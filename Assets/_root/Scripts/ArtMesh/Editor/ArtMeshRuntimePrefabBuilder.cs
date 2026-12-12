@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using _root.Scripts.ArtMesh.Authoring;
 using _root.Scripts.ArtMesh.Authoring.ArtConnections;
@@ -244,6 +245,7 @@ namespace _root.Scripts.ArtMesh.Editor
 
                 ArtMeshViewDriver.BoneSlot slot = new ArtMeshViewDriver.BoneSlot();
                 slot.Name = bone.gameObject.name;
+                slot.Pose = bone.transform;
                 slot.Bone = bone.Bone;
                 slot.ViewSpace = FirstViewSpace(bone.transform);
                 slots[i] = slot;
@@ -393,7 +395,10 @@ namespace _root.Scripts.ArtMesh.Editor
                 ArtMeshViewDriver.ChainSlot slot = new ArtMeshViewDriver.ChainSlot();
                 slot.Name = chain.gameObject.name;
                 slot.Asset = chain.Asset;
-                slot.Space = chain.Character;
+                slot.Space = chain.Space;
+                if (chain.Asset != null && chain.Material == null)
+                    throw new InvalidOperationException("Connection '" + chain.name + "' has no material.");
+
                 slot.Material = chain.Material;
                 slot.Host = chain.transform;
                 slots[i] = slot;
@@ -421,6 +426,21 @@ namespace _root.Scripts.ArtMesh.Editor
             }
 
             return slots;
+        }
+
+        [MenuItem("Tools/ArtMesh/Bake Zhmyh", false, 121)]
+        public static void BakeZhmyh()
+        {
+            const string SOURCE = "Assets/_root/ArtMesh/Editor/Models/Zhmyh/Zhmyh.prefab";
+            const string OUTPUT = "Assets/_root/ArtMesh/Runtime/Models/Zhmyh/Zhmyh.prefab";
+            const string ROOT = "Zhmyh";
+
+            bool saved = Build(SOURCE, OUTPUT, ROOT);
+
+            if (saved == false)
+                throw new InvalidOperationException("ArtMesh bake failed.");
+
+            AssetDatabase.SaveAssets();
         }
 
         private static void Strip<T>(GameObject root) where T : Component

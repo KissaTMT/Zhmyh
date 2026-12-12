@@ -1,4 +1,5 @@
 using UnityEngine;
+using _root.Scripts.ArtMesh.Runtime;
 
 namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 {
@@ -8,7 +9,6 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
     /// </summary>
     public sealed class ArtForm
     {
-        private const float ANGLE_MATCH_DEGREES = 0.25f;
 
         private readonly Transform _transform;
         private readonly MeshFilter _meshFilter;
@@ -24,6 +24,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
         private CameraViewSource _cameraSource;
         private Vector3[] _editorLattice;
         private bool _hasDirection;
+        private int _outlineAssetId;
 
         public ArtForm(Transform transform, MeshFilter meshFilter, MeshRenderer meshRenderer)
         {
@@ -33,6 +34,9 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             _state = new ArtFormsState();
             _blender = new ArtFormsViewBlender();
             _binder = new ArtFormsRenderBinder();
+
+            if (Application.isPlaying == false && FormVertexEdits.Factory != null)
+                _binder.UseVertexEdit(FormVertexEdits.Factory.Create());
             _cameraSource = new CameraViewSource();
         }
 
@@ -58,6 +62,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 
         public void Configure(ArtFormsAsset asset, Material material, Camera viewCamera, Transform viewSpace)
         {
+            HoldOutline(asset);
             _asset = asset;
             _material = material;
             _viewCamera = viewCamera;
@@ -78,7 +83,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             if (Application.isPlaying && _hasDirection && AngleMatches(yaw, Yaw) && AngleMatches(pitch, Pitch))
                 return;
 
-            _state.Resize(_asset.VertexCount);
+            _state.Resize(_asset.VertexCount, Application.isPlaying == false);
             _blender.Blend(_asset, direction, _state);
             _hasDirection = true;
             Yaw = yaw;
@@ -107,7 +112,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             if (CanDraw() == false)
                 return;
 
-            _state.Resize(_asset.VertexCount);
+            _state.Resize(_asset.VertexCount, Application.isPlaying == false);
             IArtFormsViewSource source = ViewSource;
 
             if (source == null)
@@ -140,6 +145,11 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 
         public void Dispose()
         {
+            if (_meshRenderer != null)
+                _meshRenderer.SetPropertyBlock(null);
+
+            HoldOutline(null);
+
             if (_binder != null)
                 _binder.Dispose();
         }
@@ -179,9 +189,25 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             return _editorLattice;
         }
 
+        private void HoldOutline(ArtFormsAsset asset)
+        {
+            int next = asset != null ? asset.GetInstanceID() : 0;
+
+            if (_outlineAssetId == next)
+                return;
+
+            if (_outlineAssetId != 0)
+                ArtFormsOutlineCache.Release(_outlineAssetId);
+
+            _outlineAssetId = next;
+
+            if (next != 0)
+                ArtFormsOutlineCache.Acquire(next);
+        }
+
         private static bool AngleMatches(float current, float previous)
         {
-            return Mathf.Abs(Mathf.DeltaAngle(current, previous)) <= ANGLE_MATCH_DEGREES;
+            return AngleMath.Matches(current, previous);
         }
     }
 }

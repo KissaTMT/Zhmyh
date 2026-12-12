@@ -5,12 +5,10 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 {
     /// <summary>
     /// Текстура дельт видов: строка на вид, ширина равна числу вершин.
-    /// Решётка вида впекается в ту же строку и в ScriptableObject не пишется.
+    /// Решётка вида впекается в ту же строку. В игре берётся запечённая текстура, без хеша дельт.
     /// </summary>
     public static class ArtFormsKeyAtlas
     {
-        private const int HASH_PRIME = 31;
-
         private static readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
 
         public static Texture2D Get(ArtFormsAsset asset)
@@ -18,8 +16,11 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             if (asset == null || asset.Views == null || asset.VertexCount <= 0 || asset.Views.Count <= 0)
                 return null;
 
+            if (Application.isPlaying && asset.HasFreshAtlas)
+                return asset.BakedAtlas;
+
             int id = asset.GetInstanceID();
-            int stamp = Stamp(asset);
+            int stamp = asset.DataVersion;
             Entry entry;
 
             if (_entries.TryGetValue(id, out entry) && entry.Stamp == stamp && entry.Texture != null)
@@ -32,54 +33,59 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
             }
 
             entry.Stamp = stamp;
-            entry.Texture = Build(asset, entry.Texture);
+            entry.Texture = Build(asset, entry);
             return entry.Texture;
         }
 
-        private static int Stamp(ArtFormsAsset asset)
+        public static Vector3[] Deltas(ArtFormsAsset asset)
         {
-            unchecked
-            {
-                int hash = asset.VertexCount;
-                hash = hash * HASH_PRIME + asset.Views.Count;
+            if (asset == null)
+                return null;
 
-                for (int i = 0; i < asset.Views.Count; i++)
-                    hash = HashView(hash, asset.Views[i]);
+            if (Application.isPlaying && asset.HasFreshAtlas && asset.BakedDeltas != null && asset.BakedDeltas.Length > 0)
+                return asset.BakedDeltas;
 
-                return hash;
-            }
+            Get(asset);
+            Entry entry;
+
+            if (_entries.TryGetValue(asset.GetInstanceID(), out entry) == false)
+                return null;
+
+            return entry.Deltas;
         }
 
-        private static int HashView(int hash, ArtFormsView view)
+        public static void Rebuild(ArtFormsAsset asset)
         {
-            if (view == null)
-                return hash * HASH_PRIME;
+            if (asset == null)
+                return;
 
-            hash = HashPoints(hash, view.VertexDelta);
-            hash = HashPoints(hash, view.LatticeDelta);
-            return hash;
-        }
+            int id = asset.GetInstanceID();
+            Entry entry;
 
-        private static int HashPoints(int hash, Vector3[] points)
-        {
-            int length = points != null ? points.Length : 0;
-            hash = hash * HASH_PRIME + length;
-
-            for (int i = 0; i < length; i++)
+            if (_entries.TryGetValue(id, out entry) == false)
             {
-                Vector3 point = points[i];
-                hash = hash * HASH_PRIME + point.x.GetHashCode();
-                hash = hash * HASH_PRIME + point.y.GetHashCode();
-                hash = hash * HASH_PRIME + point.z.GetHashCode();
+                entry = new Entry();
+                _entries[id] = entry;
             }
 
-            return hash;
+            entry.Stamp = int.MinValue;
+            Get(asset);
         }
 
-        private static Texture2D Build(ArtFormsAsset asset, Texture2D current)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void Reset()
+        {
+            foreach (KeyValuePair<int, Entry> pair in _entries)
+                Destroy(pair.Value.Texture);
+
+            _entries.Clear();
+        }
+
+        private static Texture2D Build(ArtFormsAsset asset, Entry entry)
         {
             int width = asset.VertexCount;
             int height = asset.Views.Count;
+            Texture2D current = entry.Texture;
 
             if (current == null || current.width != width || current.height != height)
             {
@@ -95,6 +101,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
 
             Vector4[] pixels = new Vector4[width * height];
             Vector3[] deltas = new Vector3[width];
+            Vector3[] baked = new Vector3[width * height];
 
             for (int row = 0; row < height; row++)
             {
@@ -106,12 +113,14 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
                 for (int column = 0; column < width; column++)
                 {
                     Vector3 delta = deltas[column];
+                    baked[rowStart + column] = delta;
                     pixels[rowStart + column] = new Vector4(delta.x, delta.y, delta.z, 0f);
                 }
             }
 
             current.SetPixelData(pixels, 0);
             current.Apply(false, false);
+            entry.Deltas = baked;
             return current;
         }
 
@@ -142,6 +151,7 @@ namespace _root.Scripts.ArtMesh.Runtime.ArtForms
         private sealed class Entry
         {
             public Texture2D Texture;
+            public Vector3[] Deltas;
             public int Stamp = int.MinValue;
         }
     }
